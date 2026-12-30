@@ -1,0 +1,1993 @@
+openapi: 3.1.0
+info:
+  title: 独立统一成果服务 A0 汇总评审稿
+  version: 1.0.0-a0-review
+  description: >-
+    新编静态设计，不注册路由，不代表完整线规或已联签。01–14 为正式设计目录；另有三个默认关闭的私有候选。
+    01–07 仅 W1 单根 JSON、P0_BG_TARGET_V1 小文本具机器报文；其他来源及读侧未冻结部分见覆盖台账。
+servers:
+  - url: https://artifact.example.invalid
+    description: 仅占位；未登记实际私有或受管内容源。
+x-contract-status: JOINT_REVIEW_REQUIRED
+x-default-enabled: false
+x-coverage-ledger: api.md
+x-source-artifacts:
+  W1: ../archive/2026-12-27-workflow-engine-api/openapi.artifact-workflow-w1-review.yaml
+  BG: ../../../03-接口与协议/03-任务治理与执行/openapi.worker-background-artifact-v1-review.yaml
+  TaskA14: ../../../../dashu-ai-services/task/dashu-task/openapi.task-coordination-v1-review.yaml
+x-profile-selection: >-
+  先从受信身份及原执行绑定判档，报文字段只用于比对。anyOf 仅展示有依据的候选报文全集，不是授权、协商、放行或 fallback。
+  对读保护、取证、写入等动作仍核对实际角色、租户、环境、版本、用途、阶段和时效。
+x-peer-contracts:
+  acceptance-decision:
+    method: GET
+    path: /internal/v1/artifact-acceptance-decisions/{acceptance_id}
+    owner: TASK_CENTER
+    direction: OUTBOUND_ONLY
+    active-schema-pointer: '#/components/schemas/AcceptanceDecisionFact'
+    local-coordinate-projection: {$ref: '#/components/schemas/AcceptanceBinding'}
+    w1-isolated-candidate-pointer: '#/x-w1-joint-review/reviewOperation/successData'
+    contract-review-status: JOINT_REVIEW_REQUIRED
+    permission-registration:
+      status: JOINT_REGISTRATION_REQUIRED
+      proposed-action: task.artifact-acceptance-decision.read
+      caller: ARTIFACT_SERVICE
+      background-candidate-audience: task.artifact-acceptance-decision.read
+      w1-audience-status: UNCONFIRMED
+      review-ledger: design.md#权限登记送审范围
+    notes: 活动 A14 与 W1 隔离候选不得互换；实际 mTLS 与绑定证书的决定只读 Bearer 均须验证。同一 ID、持久终态和完整原绑定均须核实，不能用报文字段单独授权或释放。
+  workflow-intent: {owner: WORKFLOW_ENGINE, direction: OUTBOUND_ONLY, scope: Engine 独立只读原意图证据}
+  task-workflow-eligibility: {owner: TASK_CENTER, direction: OUTBOUND_ONLY, scope: A10 分阶段写资格及原停止决定核验}
+  background-eligibility: {owner: TASK_CENTER, direction: OUTBOUND_ONLY, scope: 独立 Worker 成果资格；任务中心查可信网关和空来源事实}
+x-unfrozen-coverage:
+  debug:
+    status: UNFROZEN
+    enabled: false
+    known: DEBUG 是用途而非 source_kind；隔离封存版本与原运行，不能借用 W1 RELEASE 写资格或普通正式读链。
+    missing: DEBUG 写资格、原证明/接纳及隔离读取和保留线规。
+    required-evidence: 整图与授权单节点隔离，不能生成正式成功或进入正式读链。
+  local:
+    status: UNFROZEN
+    enabled: false
+    operations: ['01', '02', '03', '04', '05', '06', '07']
+    known: 独立 LOCAL 受众、实际员工与设备、原 claim/epoch、锁版配置及受管执行证据；不信 UI 自报或路径。
+    known-original-fields: [task_id, attempt_id, claim_id, epoch, device_ref, effective_runtime_config_ref]
+    missing: 设备证明、真实来源和调用证据承载、权限与完整报文（含恢复及原保护）。
+    required-evidence: REL-06 真设备闭环、失租后旧设备无写权、丢回执原键查证。
+  multifile:
+    status: UNFROZEN
+    enabled: false
+    operations: ['01', '02', '03', '04', '05', '06', '07']
+    known: 按连续唯一 slot 锁定全部文件、固定段、原字节摘要、真实来源闭包和可选确切父版本；空来源同样要有权威证明；全批提交或不出证明。
+    known-item-fields: [slot, role, name, media_type, size_bytes, digest, parts, parent_ref]
+    known-original-part-fields: [part_no, size_bytes, digest]
+    source-record-logical-fields: [authority_ref, source_kind, source_ref, source_version_ref, evidence_ref, policy_ref, policy_revision, derivation_policy, approval_ref]
+    missing: 全档逐 slot 来源报文、上传规划/角色/策略值域、原键编码向量、全批证明、跨纪元恢复授权。
+    required-evidence: 同键并发、任一项失段或扫描失败则整批无成功、提交丢应答仍查回原版本集合。
+  storage:
+    status: UNFROZEN
+    enabled: false
+    known: 双存储分支；内联认证密文或私有对象分段条件写及原对象版本查证；未知保留占用，不开放供应商 URL 或额外产品接口。
+    known-upload-plan-fields: [slot, upload_id, storage_kind, part_size_bytes, part_count, expires_at]
+    fields-not-exposed: [object_key, object_version, provider_credentials]
+    missing: 真实供应方、存储档位值域、密钥/扫描、固定容量和状态决策、保留/备份及真实故障证据。
+    required-evidence: 真 PG 和对象存储验证丢回执无二次物理写、保护/清理竞争及备份恢复。
+  background-beyond-small-text:
+    status: UNFROZEN
+    enabled: false
+    known: 多工具和受管文件集合按原领取、实际调用和可信非空来源核验；不放宽 P0_BG_TARGET_V1。
+    missing: 多调用证据、非空来源、通用文件与原保护完整线规。
+    required-evidence: 真实模型和只读工具、非空来源、多文件、独立计量闭合与确切版本回读。
+  w1-schema-version:
+    status: UNFROZEN
+    enabled: false
+    known: 01 要求 manifest_schema_version；非 null 仅为占位约束，样本值及 BG 的 1 均不是 W1 可用值。
+    missing: 类型、允许值、版本到规范编码的绑定、未知版本处置及兼容/保留规则。
+    required-evidence: Engine/成果跨端输入、规范字节、原键与摘要向量，另验未知版本和历史同键回读。
+  read-side:
+    status: UNFROZEN
+    enabled: false
+    known: 已接纳后普通读不回查 Engine；按原 Ref 和当前权限；A4 缺证不转发 URL，公开 Ticket 不增字段。
+    missing: 私有授权与游标、head 回执、票据动作及过期证明、设备承载、条件响应和 Range 错误映射。
+    required-evidence: 跨设备/租户拒绝、旧票据不续期、获准后撤权、历史 Ref 和 head CAS、Engine 故障时已接纳读回。
+x-review-vectors:
+  # 独立合成样本，只断言结构；不表示这些请求获准、可执行或在实际环境存在。
+  - id: workflow-reserve-candidate
+    schema: W1Reserve
+    valid: true
+    data: &w1-reserve
+      binding:
+        task_id: task-example
+        attempt_id: attempt-example
+        source_kind: WORKFLOW
+        purpose: RELEASE
+        run_id: &run-example 'e679efa5-5a5d-45b5-98c0-095711db579b'
+        execution_epoch: '2'
+        lease_owner_ref: owner-example
+        input_snapshot_ref: snapshot-example
+        workflow_id: 'de3c6e96-023c-47e1-bc63-cd31f51fba57'
+        workflow_version_id: '88af8f9b-75c7-48a4-a160-4f5122fea7c7'
+        definition_digest: &sample-digest 'sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+        dependency_manifest_digest: *sample-digest
+        deadline_at: &expires-example '2026-12-27T12:00:30Z'
+        project_ref: null
+        budget_ref: null
+      manifest_schema_version: unresolved-fixture-only
+      storage_policy_ref: policy-example
+      manifest_digest: *sample-digest
+      items:
+        - &w1-item {slot: 1, role: ROOT_RESULT, name: result.json, media_type: application/json, size_bytes: 31, digest: *sample-digest, parts: [{part_no: 1, size_bytes: 31, digest: *sample-digest}]}
+  - {id: workflow-is-not-background, schema: BGSubmission, valid: false, data: *w1-reserve}
+  - id: w1-cannot-validate-multifile
+    schema: W1Reserve
+    valid: false
+    data: {<<: *w1-reserve, items: [*w1-item, {<<: *w1-item, slot: 2, role: ATTACHMENT}]}
+  - id: w1-rejects-null-schema-version
+    schema: W1Reserve
+    valid: false
+    data: {<<: *w1-reserve, manifest_schema_version: null}
+  - id: background-reserve-candidate
+    schema: BGSubmission
+    valid: true
+    data: &bg-reserve
+      binding: &bg-binding
+        task_id: task-example
+        attempt_id: attempt-example
+        source_kind: BACKGROUND
+        purpose: RELEASE
+        tenant_id: tenant-example
+        environment_ref: env-example
+        claim_id: claim-example
+        epoch: '2'
+        deadline_at: *expires-example
+        worker_ref: worker-example
+        lane_key: lane-example
+        invocation_id: invocation-example
+        effective_runtime_config_ref: &opaque-ref {id: item-example, version_id: v-example, digest: *sample-digest}
+        model_ref: *opaque-ref
+      manifest_schema_version: 1
+      storage_policy_ref: *opaque-ref
+      manifest_digest: *sample-digest
+      items:
+        - {slot: 1, role: PRIMARY, name: result.txt, media_type: text/plain, size_bytes: 31, digest: *sample-digest, parts: [{part_no: 1, size_bytes: 31, digest: *sample-digest}], source_refs: []}
+  - {id: background-is-not-workflow, schema: W1Reserve, valid: false, data: *bg-reserve}
+  - id: bg-rejects-untrusted-local-binding
+    schema: BGSubmission
+    valid: false
+    data: {<<: *bg-reserve, binding: {<<: *bg-binding, source_kind: LOCAL, device_ref: device-example}}
+  - id: w1-unknown-keeps-expected-content
+    schema: W1Part
+    valid: true
+    data: &w1-part {upload_id: upload-example, part_no: 1, state: UNKNOWN, size_bytes: 31, digest: *sample-digest}
+  - {id: bg-unknown-must-not-claim-length-or-digest, schema: BGPartReceipt, valid: false, data: *w1-part}
+  - id: bg-unknown-has-null-content
+    schema: BGPartReceipt
+    valid: true
+    data: &bg-part {<<: *w1-part, size_bytes: null, digest: null}
+  - {id: w1-unknown-is-not-bg-null, schema: W1Part, valid: false, data: *bg-part}
+  - id: w1-original-fact-with-closure-without-a-batch
+    schema: W1CommitmentFact
+    valid: true
+    data: &w1-fact
+      task_id: task-example
+      attempt_id: attempt-example
+      source_kind: WORKFLOW
+      execution_id: *run-example
+      epoch: '2'
+      purpose: RELEASE
+      checked_at: '2026-12-27T12:00:12Z'
+      submission: null
+      operation: null
+      proof: null
+      write_closure: &w1-closure
+        closure_ref: closure-example
+        stop_decision_ref: stop-example
+        submission_key: orig-submission-example
+        commit_key: orig-commit-example
+        closed_at: '2026-12-27T12:00:02Z'
+        state: DRAINING
+        drained_at: null
+  - id: w1-drained-must-have-time
+    schema: W1CommitmentFact
+    valid: false
+    data: {<<: *w1-fact, write_closure: {<<: *w1-closure, state: DRAINED}}
+  - {id: w1-closure-is-not-acceptance, schema: W1AcceptanceEvidence, valid: false, data: *w1-fact}
+  - id: bg-acceptance-query-needs-proof-ref
+    schema: BGLookupQuery
+    valid: false
+    data: &bg-query {task_id: task-example, attempt_id: attempt-example, source_kind: BACKGROUND, execution_id: claim-example, epoch: '2', purpose: RELEASE, evidence_use: ACCEPTANCE}
+  - {id: bg-fact-discovery-without-proof-id, schema: BGLookupQuery, valid: true, data: {<<: *bg-query, evidence_use: FACT}}
+  - {id: bg-complete-acceptance-query, schema: BGLookupQuery, valid: true, data: {<<: *bg-query, proof_ref: proof-example}}
+  - id: a14-generic-binding-workflow-coordinates
+    schema: AcceptanceBinding
+    valid: true
+    data: &a14-original {acceptance_id: decision-example, task_id: task-example, attempt_id: attempt-example, source_kind: WORKFLOW, purpose: RELEASE, execution_id: *run-example, epoch: '2', proof_ref: proof-example, version_ids: [generic-v1, generic-v2]}
+  - {id: a14-workflow-rejects-claim-id, schema: AcceptanceBinding, valid: false, data: {<<: *a14-original, execution_id: claim-example}}
+  - {id: a14-background-can-retain-opaque-id, schema: AcceptanceBinding, valid: true, data: {<<: *a14-original, source_kind: BACKGROUND, execution_id: claim-example}}
+  - {id: a14-rejects-duplicate-original-versions, schema: AcceptanceBinding, valid: false, data: {<<: *a14-original, version_ids: [generic-v1, generic-v1]}}
+  - {id: a14-coordinates-are-not-an-auth-envelope, schema: AcceptanceBinding, valid: false, data: {<<: *a14-original, authorization: not-authority}}
+  - id: workflow-hold-pins-one-artifact-uuid
+    schema: W1ProtectAcceptance
+    valid: true
+    data: &hold-request {proof_ref: proof-example, evidence_ref: evidence-example, retention_revision: rev-example, version_ids: ['910c5e53-7dfa-4684-b53a-c522c6a8f003'], accept_before: *expires-example}
+  - {id: bg-hold-accepts-an-opaque-version, schema: BGProtectAcceptance, valid: true, data: &bg-hold-request {<<: *hold-request, version_ids: [v-example]}}
+  - {id: w1-hold-does-not-accept-an-opaque-version, schema: W1ProtectAcceptance, valid: false, data: *bg-hold-request}
+  - {id: bg-hold-does-not-accept-multiple-versions, schema: BGProtectAcceptance, valid: false, data: {<<: *hold-request, version_ids: [v-one, v-two]}}
+  - id: authorized-result-list-projection
+    schema: ArtifactListResponse
+    valid: true
+    data: {code: 0, message: success, data: {items: [{<<: *opaque-ref, name: file.txt, media_type: text/plain, size_bytes: 31}], next_cursor: null}}
+  - {id: hidden-result-count-is-not-a-list-field, schema: ArtifactList, valid: false, data: {items: [], next_cursor: null, total: 3}}
+  - id: first-head-cas-explicit-null
+    schema: HeadDecisionRequest
+    valid: true
+    data: {decision_ref: head-example, expected_head_ref: null, new_head_ref: *opaque-ref, accepted_task_id: task-example, accepted_attempt_id: attempt-example}
+  - {id: head-decision-must-name-expected-ref, schema: HeadDecisionRequest, valid: false, data: {decision_ref: head-example, new_head_ref: *opaque-ref, accepted_task_id: task-example, accepted_attempt_id: attempt-example}}
+  - {id: exact-ticket-request, schema: TicketRequest, valid: true, data: {version_id: v-example, digest: *sample-digest, action: DOWNLOAD}}
+  - {id: ticket-does-not-permit-an-unspecified-version, schema: TicketRequest, valid: false, data: {digest: *sample-digest, action: READ}}
+  - {id: ticket-known-fields-https-projection, schema: TicketKnownFields, valid: true, data: {url: 'https://artifact.example.invalid/api/v1/artifact-access/ticket-example/content', expires_at: *expires-example, artifact: *opaque-ref}}
+  - {id: ticket-rejects-insecure-link, schema: TicketKnownFields, valid: false, data: {url: 'http://artifact.example.invalid/api/v1/artifact-access/ticket-example/content', expires_at: *expires-example, artifact: *opaque-ref}}
+paths:
+  /internal/v1/artifact-submissions:
+    post:
+      operationId: reserveArtifactSubmission
+      x-catalog-entry: '01'
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 按原执行坐标和冻结清单创建提交
+      description: 同键同参重新验权后返回原受理；未决不换键；超限在预占前拒绝，业务码 400003，传输网关限体映射未冻结。
+      x-max-request-body-bytes: 65536
+      x-profile-coverage:
+        W1: {request: {$ref: '#/components/schemas/W1Reserve'}, data: {$ref: '#/components/schemas/W1Submission'}}
+        P0_BG_TARGET_V1: {request: {$ref: '#/components/schemas/BGSubmission'}, data: {$ref: '#/components/schemas/BGSubmissionReceipt'}}
+      security: &writer [{ServiceMTLS: [], WorkflowWrite: []}, {ServiceMTLS: [], BackgroundWrite: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}, {$ref: '#/components/parameters/Traceparent'}, {$ref: '#/components/parameters/Tracestate'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              anyOf: [{$ref: '#/components/schemas/W1Reserve'}, {$ref: '#/components/schemas/BGSubmission'}]
+      responses:
+        '201':
+          description: 原批次已持久受理
+          headers:
+            <<: &trace-response
+              X-Request-ID: {$ref: '#/components/headers/RequestId'}
+              Cache-Control: {$ref: '#/components/headers/NoStore'}
+              traceparent: {$ref: '#/components/headers/Traceparent'}
+              tracestate: {$ref: '#/components/headers/Tracestate'}
+            Location: {$ref: '#/components/headers/Location'}
+          content: &submission-content
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessFields'}
+                  - properties:
+                      data: {anyOf: [{$ref: '#/components/schemas/W1Submission'}, {$ref: '#/components/schemas/BGSubmissionReceipt'}]}
+                unevaluatedProperties: false
+        <<: &json-errors
+          '401': {$ref: '#/components/responses/Unauthorized'}
+          '405': {$ref: '#/components/responses/MethodNotAllowed'}
+          default: {$ref: '#/components/responses/Error'}
+  /internal/v1/artifact-submissions/{submission_id}:
+    parameters: [{$ref: '#/components/parameters/SubmissionId'}]
+    get:
+      operationId: getArtifactSubmission
+      x-catalog-entry: '02'
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 按原批次获取上传要求
+      description: 机器形状仅当前原写角色两档，W1 回原段计划，BG 回存储档及固定计划；失租后的独立事实查询不由此开放。
+      x-profile-coverage: {W1: {$ref: '#/components/schemas/W1Submission'}, P0_BG_TARGET_V1: {$ref: '#/components/schemas/BGSubmissionReceipt'}}
+      security: *writer
+      parameters: &trace-parameters [{$ref: '#/components/parameters/Traceparent'}, {$ref: '#/components/parameters/Tracestate'}]
+      responses:
+        '200': {description: 原批次回执, headers: *trace-response, content: *submission-content}
+        <<: *json-errors
+  /internal/v1/artifact-uploads/{upload_id}/parts/{part_no}:
+    parameters:
+      - {$ref: '#/components/parameters/UploadId'}
+      - {$ref: '#/components/parameters/PartNo'}
+    put:
+      operationId: uploadArtifactPart
+      x-catalog-entry: '03'
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 按固定原段上传原字节
+      description: W1 和 BG 小文本均仅段 1。先核资格、长度、原清单和实际摘要；已验证同参只读回执，未知不重复写。
+      x-profile-coverage:
+        W1: {part_no: 1, data: {$ref: '#/components/schemas/W1VerifiedPart'}}
+        P0_BG_TARGET_V1: {part_no: 1, data: {$ref: '#/components/schemas/BGVerifiedPart'}}
+      security: *writer
+      parameters:
+        - {$ref: '#/components/parameters/Traceparent'}
+        - {$ref: '#/components/parameters/Tracestate'}
+        - {name: Content-Length, in: header, required: true, schema: {type: integer, minimum: 0}, description: 须匹配原段；已机器化两档均大于零，其他档零长度仅在方案批准时允许。}
+        - {name: Content-Digest, in: header, required: true, schema: {type: string, pattern: '^sha-256=:[A-Za-z0-9+/]{43}=:$'}, description: RFC 9530 的 sha-256 原段摘要；还须校验实际摘要与清单。}
+      requestBody:
+        required: true
+        content: {application/octet-stream: {schema: {type: string, format: binary}}}
+      responses:
+        '200':
+          description: 原段实际字节已验证
+          headers: *trace-response
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessFields'}
+                  - properties:
+                      data: {anyOf: [{$ref: '#/components/schemas/W1VerifiedPart'}, {$ref: '#/components/schemas/BGVerifiedPart'}]}
+                unevaluatedProperties: false
+        <<: *json-errors
+    get:
+      operationId: getArtifactPart
+      x-catalog-entry: '04'
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 查询原段持久回执
+      description: W1 非 VERIFIED 回原期望值；BG 非 VERIFIED 的长度和摘要为 null。BG 权威 PENDING 且有当前资格时，原 PUT 仍须原子复验，不据未知/404 重写。
+      x-profile-coverage:
+        W1: {part_no: 1, data: {$ref: '#/components/schemas/W1Part'}}
+        P0_BG_TARGET_V1: {part_no: 1, data: {$ref: '#/components/schemas/BGPartReceipt'}}
+      security: *writer
+      parameters: *trace-parameters
+      responses:
+        '200':
+          description: 对应档位的原段持久事实
+          headers: *trace-response
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessFields'}
+                  - properties:
+                      data: {anyOf: [{$ref: '#/components/schemas/W1Part'}, {$ref: '#/components/schemas/BGPartReceipt'}]}
+                unevaluatedProperties: false
+        <<: *json-errors
+  /internal/v1/artifact-submissions/{submission_id}/commitments:
+    parameters: [{$ref: '#/components/parameters/SubmissionId'}]
+    post:
+      operationId: commitArtifactSubmission
+      x-catalog-entry: '05'
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 按原阶段键受理封存操作
+      description: 受理与后台最终提交分开，各自验实时阶段资格。202 不表示提交；键编码及全域向量待联签。
+      x-profile-coverage:
+        W1: {request: {$ref: '#/components/schemas/W1Commit'}, data: {$ref: '#/components/schemas/W1CommitReceipt'}}
+        P0_BG_TARGET_V1: {request: {$ref: '#/components/schemas/BGCommit'}, data: {$ref: '#/components/schemas/BGCommitReceipt'}}
+      security: *writer
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}, {$ref: '#/components/parameters/Traceparent'}, {$ref: '#/components/parameters/Tracestate'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {anyOf: [{$ref: '#/components/schemas/W1Commit'}, {$ref: '#/components/schemas/BGCommit'}]}}}
+      responses:
+        '202':
+          description: 原封存已受理，按 Location 查原操作。
+          headers:
+            <<: *trace-response
+            Location: {$ref: '#/components/headers/Location'}
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessFields'}
+                  - properties:
+                      data: {anyOf: [{$ref: '#/components/schemas/W1CommitReceipt'}, {$ref: '#/components/schemas/BGCommitReceipt'}]}
+                unevaluatedProperties: false
+        <<: *json-errors
+  /internal/v1/artifact-operations/{operation_id}:
+    parameters: [{$ref: '#/components/parameters/OperationId'}]
+    get:
+      operationId: getArtifactOperation
+      x-catalog-entry: '06'
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 查询原封存结果
+      description: SUCCEEDED 仅代表成果已提交。未知与失败不同；失去原读权后用独立 FACT。
+      x-profile-coverage: {W1: {$ref: '#/components/schemas/W1CommitOperation'}, P0_BG_TARGET_V1: {$ref: '#/components/schemas/BGOperation'}}
+      security: *writer
+      parameters: *trace-parameters
+      responses:
+        '200':
+          description: 原操作状态
+          headers: *trace-response
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessFields'}
+                  - properties:
+                      data: {anyOf: [{$ref: '#/components/schemas/W1CommitOperation'}, {$ref: '#/components/schemas/BGOperation'}]}
+                unevaluatedProperties: false
+        <<: *json-errors
+  /internal/v1/artifact-commitments:
+    get:
+      operationId: lookupArtifactCommitment
+      x-catalog-entry: '07'
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 按原坐标或原证明查询 FACT 或 ACCEPTANCE
+      description: >-
+        FACT 仅原事实，不授内容、恢复许可或保护。ACCEPTANCE 须精确 proof_ref，且另有完整性资格；不阻止清理。
+        WORKFLOW execution_id 为原 run；其他两类为原 claim。LOCAL 与 DEBUG 目前只有设计坐标，不开放候选成功分支。
+      x-profile-coverage:
+        W1:
+          query: {$ref: '#/components/schemas/W1CommitmentQuery'}
+          FACT: {$ref: '#/components/schemas/W1CommitmentFact'}
+          ACCEPTANCE: {$ref: '#/components/schemas/W1AcceptanceEvidence'}
+        P0_BG_TARGET_V1:
+          query: {$ref: '#/components/schemas/BGLookupQuery'}
+          FACT: {$ref: '#/components/schemas/BGFact'}
+          ACCEPTANCE: {$ref: '#/components/schemas/BGAcceptance'}
+      security: [{ServiceMTLS: [], WorkflowFact: []}, {ServiceMTLS: [], WorkflowAcceptance: []}, {ServiceMTLS: [], BackgroundFact: []}, {ServiceMTLS: [], BackgroundAcceptance: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Traceparent'}
+        - {$ref: '#/components/parameters/Tracestate'}
+        - {name: task_id, in: query, required: true, schema: {$ref: '#/components/schemas/OpaqueId'}}
+        - {name: attempt_id, in: query, required: true, schema: {$ref: '#/components/schemas/OpaqueId'}}
+        - {name: source_kind, in: query, required: true, schema: {$ref: '#/components/schemas/SourceKind'}}
+        - {name: execution_id, in: query, required: true, schema: {$ref: '#/components/schemas/OpaqueId'}}
+        - {name: epoch, in: query, required: true, schema: {$ref: '#/components/schemas/AcceptanceEpoch'}}
+        - {name: purpose, in: query, required: true, schema: {$ref: '#/components/schemas/Purpose'}}
+        - {name: evidence_use, in: query, required: true, schema: {type: string, enum: [FACT, ACCEPTANCE]}}
+        - {name: proof_ref, in: query, description: ACCEPTANCE 或精确 FACT 必填，只能返回原事实。, schema: {$ref: '#/components/schemas/OpaqueId'}}
+      responses:
+        '200':
+          description: 仅对应实际来源、证据用途和当前资格的已知变体。
+          headers: *trace-response
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessFields'}
+                  - properties:
+                      data:
+                        anyOf:
+                          - {$ref: '#/components/schemas/W1CommitmentFact'}
+                          - {$ref: '#/components/schemas/W1AcceptanceEvidence'}
+                          - {$ref: '#/components/schemas/BGLookup'}
+                unevaluatedProperties: false
+        <<: *json-errors
+  /internal/v1/tasks/{task_id}/artifacts:
+    parameters: [{$ref: '#/components/parameters/TaskId'}]
+    get:
+      operationId: listTaskArtifactVersions
+      x-catalog-entry: '08'
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 查询当前有权且任务确切接纳的版本列表
+      description: 按历史原 Ref 分页，不回查 Engine，不输出隐藏项、总数或位置空洞；已知字段映射控制面 19，私有游标及过滤全集待定。
+      security: &read-security [{ServiceMTLS: [], ArtifactMetadata: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Traceparent'}
+        - {$ref: '#/components/parameters/Tracestate'}
+        - {name: cursor, in: query, schema: {$ref: '#/components/schemas/Cursor'}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 50}}
+      responses:
+        '200':
+          description: 已授权列表的已知字段；不以空结果掩盖权威依赖故障。
+          headers: *trace-response
+          content: {application/json: {schema: {$ref: '#/components/schemas/ArtifactListResponse'}}}
+        <<: *json-errors
+  /internal/v1/artifacts/{artifact_id}/versions/{version_id}:
+    parameters: [{$ref: '#/components/parameters/ArtifactId'}, {$ref: '#/components/parameters/VersionId'}]
+    get:
+      operationId: getArtifactVersion
+      x-catalog-entry: '09'
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 查询确切不可变版本的已授权元数据
+      description: 不替换当前 head；仅已授权 BFF 或拟批准材料/续改调用方，不回内容及对象地址。
+      security: *read-security
+      parameters: *trace-parameters
+      responses:
+        '200': &metadata-response
+          description: 已授权元数据的已知字段，不含正文或对象地址。
+          headers: *trace-response
+          content: {application/json: {schema: {$ref: '#/components/schemas/ArtifactResponse'}}}
+        <<: *json-errors
+  /internal/v1/artifacts/{artifact_id}:
+    parameters: [{$ref: '#/components/parameters/ArtifactId'}]
+    get:
+      operationId: getArtifact
+      x-catalog-entry: '10'
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 查询当前确切已获准 head
+      description: 未获准 head 时不按上传时间挑选；授权失效不回退其他版本。映射控制面 20，不用于替代任务历史结果。
+      security: *read-security
+      parameters: *trace-parameters
+      responses:
+        '200': *metadata-response
+        <<: *json-errors
+  /internal/v1/artifacts/{artifact_id}/head-decisions:
+    parameters: [{$ref: '#/components/parameters/ArtifactId'}]
+    post:
+      operationId: acceptArtifactHeadDecision
+      x-catalog-entry: '11'
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 按原治理决定做 head CAS
+      description: 只比较原 head（首次为 null）、准确已接纳 Ref 和原决定。条件不符持久化冲突；同键仍有权时读原回执，不返回后来 head 或再次推进。
+      security: [{ServiceMTLS: [], HeadDecision: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}, {$ref: '#/components/parameters/Traceparent'}, {$ref: '#/components/parameters/Tracestate'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/HeadDecisionRequest'}}}
+      responses:
+        '200':
+          description: 原决定回执及此次推进的准确 Ref；完整成功响应报文及字段名未冻结。
+          x-wire-shape: UNFROZEN
+          headers: *trace-response
+        '409': {$ref: '#/components/responses/Error', description: 409001 原条件冲突；409002 同键异参。}
+        <<: *json-errors
+  /internal/v1/artifacts/{artifact_id}/access-tickets:
+    parameters: [{$ref: '#/components/parameters/ArtifactId'}]
+    post:
+      operationId: issueArtifactAccessTicket
+      x-catalog-entry: '12'
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 为确切版本签发当前员工和设备范围内的受管票据
+      description: >-
+        同键有效时重验权只返原票据与原截止，不续期。仅获权且确定过期才可处置，404/通用冲突或超时不能自动换键。
+        A4 私有动作证据须绑定同一 URL、截止、确切 Ref 和动作；请求回填不构成证据。CP 21 公开 Ticket 不变。
+      security: [{ServiceMTLS: [], TicketIssue: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}, {$ref: '#/components/parameters/Traceparent'}, {$ref: '#/components/parameters/Tracestate'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/TicketRequest'}}}
+      responses:
+        '200':
+          description: 仅已知基础字段投影；A4 私有动作证据、设备与原过期查证线规未冻结，不能仅据基础字段转交 URL。
+          x-wire-shape: KNOWN_FIELDS_ONLY
+          headers: *trace-response
+          content: {application/json: {schema: {$ref: '#/components/schemas/TicketKnownResponse'}}}
+        <<: *json-errors
+  /api/v1/artifact-access/{ticket_id}/content:
+    parameters: [{$ref: '#/components/parameters/TicketId'}]
+    get:
+      operationId: readArtifactContent
+      x-catalog-entry: '13'
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 受管 HTTPS 内容读取及单范围请求
+      description: 直接向固定内容源发出请求；先验实际主体和设备、票据及确切版本，再判 Range；撤权停止，不能改读 head 或重定向。
+      x-wire-shape: KNOWN_FIELDS_ONLY
+      x-unfrozen: If-Range 边界、416 等 HTTP 例外、媒体类型白名单、范围条件和持续复查预算待签。
+      security: &content-security [{ContentRead: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Traceparent'}
+        - {$ref: '#/components/parameters/Tracestate'}
+        - {name: Range, in: header, description: 首期仅单一字节范围；实际解析和异常映射待签。, schema: {type: string}}
+        - {name: If-Range, in: header, description: 评审中的条件分支；未冻结精确边界。, schema: {type: string}}
+      responses:
+        '200':
+          description: 权威确认的完整字节，按批准媒体类型返回。
+          headers: &content-headers
+            <<: *trace-response
+            ETag: {$ref: '#/components/headers/StrongETag'}
+            Content-Length: {$ref: '#/components/headers/ContentLength'}
+            Content-Disposition: {$ref: '#/components/headers/ContentDisposition'}
+          content: &content-bytes {'*/*': {schema: {type: string, format: binary}}}
+        '206':
+          description: 已授权的单一字节范围。
+          headers:
+            <<: *content-headers
+            Content-Range: {$ref: '#/components/headers/ContentRange'}
+          content: *content-bytes
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '405': {$ref: '#/components/responses/MethodNotAllowed'}
+        '503': {$ref: '#/components/responses/Error'}
+        default: {description: 其他异常的 HTTP 状态及表示待联签，不能由此推定为 JSON 或无正文。, x-wire-shape: UNFROZEN}
+    head:
+      operationId: headArtifactContent
+      x-catalog-entry: '14'
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 受管内容无正文元数据
+      description: 按确切票据和实际身份执行同等授权；不输出未授权对象大小。
+      x-wire-shape: KNOWN_FIELDS_ONLY
+      x-unfrozen: 条件请求头、HEAD/Range 交互、条件状态及错误映射均待联签；不据此定义 304 或 416 报文。
+      security: *content-security
+      parameters: *trace-parameters
+      responses:
+        '200': {description: 已授权的无正文元数据。, headers: *content-headers}
+        '401':
+          description: 身份无效或过期，无正文。
+          headers:
+            <<: *trace-response
+            WWW-Authenticate: {$ref: '#/components/headers/Authenticate'}
+        '405': {$ref: '#/components/responses/MethodNotAllowed'}
+        default: {description: 非成功的无正文响应；错误映射待冻结。, headers: *trace-response}
+  /internal/v1/artifact-acceptance-holds/{acceptance_id}:
+    parameters: [{$ref: '#/components/parameters/AcceptanceId'}]
+    put:
+      operationId: acquireArtifactAcceptanceHold
+      x-catalog-entry: PRIVATE_CANDIDATE
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 私有候选：为原接纳申请精确版本保护
+      description: 路径为唯一幂等锚点；获权的写身份按原登记、当前证据及清理围栏裁决。不能续期或重建，未知不换 ID。
+      x-profile-coverage:
+        W1: {request: {$ref: '#/components/schemas/W1ProtectAcceptance'}, data: {$ref: '#/components/schemas/W1Hold'}}
+        P0_BG_TARGET_V1: {request: {$ref: '#/components/schemas/BGProtectAcceptance'}, data: {$ref: '#/components/schemas/BGHold'}}
+      security: [{ServiceMTLS: [], WorkflowHoldWrite: []}, {ServiceMTLS: [], BackgroundHoldWrite: []}]
+      parameters: [{$ref: '#/components/parameters/Traceparent'}, {$ref: '#/components/parameters/Tracestate'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {anyOf: [{$ref: '#/components/schemas/W1ProtectAcceptance'}, {$ref: '#/components/schemas/BGProtectAcceptance'}]}}}
+      responses:
+        '200': &hold-response
+          description: 原 HELD 或已持久的 RELEASED，保护不授内容读权。
+          headers: *trace-response
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/SuccessFields'}
+                  - properties: {data: {anyOf: [{$ref: '#/components/schemas/W1Hold'}, {$ref: '#/components/schemas/BGHold'}]}}
+                unevaluatedProperties: false
+        <<: *json-errors
+    get:
+      operationId: getArtifactAcceptanceHold
+      x-catalog-entry: PRIVATE_CANDIDATE
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 私有候选：查询同一原接纳保护
+      description: 无 Query 或 Body；只读原保护，不续期、不重放 PUT。释放依赖任务中心 A14 同 ID 持久终态及原绑定，未知和到期均不释放。
+      x-profile-coverage: {W1: {$ref: '#/components/schemas/W1Hold'}, P0_BG_TARGET_V1: {$ref: '#/components/schemas/BGHold'}}
+      security: [{ServiceMTLS: [], WorkflowHoldRead: []}, {ServiceMTLS: [], BackgroundHoldRead: []}]
+      parameters: [{$ref: '#/components/parameters/Traceparent'}, {$ref: '#/components/parameters/Tracestate'}]
+      responses:
+        '200': *hold-response
+        <<: *json-errors
+  /internal/v1/artifact-write-closures:
+    post:
+      operationId: closeArtifactOriginalWrite
+      x-catalog-entry: PRIVATE_CANDIDATE
+      x-contract-status: JOINT_REVIEW_REQUIRED
+      x-default-enabled: false
+      summary: 私有 W1 候选：关闭原写入围栏
+      description: 按原 stop_decision_ref 设幂等键，使用专用停止身份与 A10 核对原授权；202 仅受理关闭，只有授权 FACT 的原 DRAINED 才证明排空。
+      x-http-202-exception-request:
+        status: pending-joint-approval
+        follow-up: {method: GET, path: /internal/v1/artifact-commitments, evidence_use: FACT}
+        scope: 仅原止写受理；按原坐标和独立关闭事实读权查证，不提供 operation_id、status 或 Location，不表示排空。
+      security: [{ServiceMTLS: [], WorkflowStop: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}, {$ref: '#/components/parameters/Traceparent'}, {$ref: '#/components/parameters/Tracestate'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/W1StopWrite'}}}
+      responses:
+        '202':
+          description: 原止写受理；公共异步操作回执和 Location 未冻结。
+          headers: *trace-response
+          content: {application/json: {schema: {$ref: '#/components/schemas/W1StopResponse'}}}
+        <<: *json-errors
+components:
+  securitySchemes:
+    ServiceMTLS: {type: mutualTLS, description: 实际登记及证书绑定待联签；必须和对应动作的 Bearer 一并核验。}
+    WorkflowWrite: {type: http, scheme: bearer, description: W1 原 Engine 工作负载；阶段仍须分别核对 A10 和 Engine。}
+    WorkflowFact: {type: http, scheme: bearer, description: WORKFLOW 专用原事实；关闭事实另核独立许可。}
+    WorkflowAcceptance: {type: http, scheme: bearer, description: WORKFLOW 确切原证明的独立完整性证据。}
+    WorkflowStop: {type: http, scheme: bearer, description: Engine 独立原止写工作负载，仅 WORKFLOW。}
+    WorkflowHoldWrite: {type: http, scheme: bearer, description: 任务中心 WORKFLOW 专用保护申请。}
+    WorkflowHoldRead: {type: http, scheme: bearer, description: 任务中心 WORKFLOW 专用原保护查询。}
+    BackgroundWrite: {type: http, scheme: bearer, description: BG 候选 artifact.background.write，绑定实际 Worker 叶证书。}
+    BackgroundFact: {type: http, scheme: bearer, description: BG 候选 artifact.background.fact.read，任务中心独立恢复角色。}
+    BackgroundAcceptance: {type: http, scheme: bearer, description: BG 候选 artifact.background.acceptance.read。}
+    BackgroundHoldWrite: {type: http, scheme: bearer, description: BG 候选 artifact.background.hold.write。}
+    BackgroundHoldRead: {type: http, scheme: bearer, description: BG 候选 artifact.background.hold.read。}
+    ArtifactMetadata: {type: http, scheme: bearer, description: 实际受信 BFF 或获批元数据调用方；仍须在线逐项业务判权。}
+    HeadDecision: {type: http, scheme: bearer, description: 独立治理 head 决定身份，不接受普通员工或执行方。}
+    TicketIssue: {type: http, scheme: bearer, description: 受信 BFF 及当前员工设备；设备证明和实际受众未冻结。}
+    ContentRead: {type: http, scheme: bearer, description: 仅标识现有 Authorization 评审分面。实际平台会话/受控凭据及设备证明未冻结，票据 URL 不是凭据。}
+  parameters:
+    Traceparent: {name: traceparent, in: header, required: false, description: W3C Trace Context；不作为业务坐标。, schema: {type: string}}
+    Tracestate: {name: tracestate, in: header, required: false, description: 适用时传播的 W3C Trace Context 状态。, schema: {type: string}}
+    IdempotencyKey: {name: Idempotency-Key, in: header, required: true, schema: {type: string, minLength: 16, maxLength: 128, pattern: '^[!-~]+$'}}
+    SubmissionId: {name: submission_id, in: path, required: true, schema: {$ref: '#/components/schemas/OpaqueId'}}
+    UploadId: {name: upload_id, in: path, required: true, schema: {$ref: '#/components/schemas/OpaqueId'}}
+    OperationId: {name: operation_id, in: path, required: true, schema: {$ref: '#/components/schemas/OpaqueId'}}
+    TaskId: {name: task_id, in: path, required: true, schema: {$ref: '#/components/schemas/OpaqueId'}}
+    ArtifactId: {name: artifact_id, in: path, required: true, schema: {$ref: '#/components/schemas/OpaqueId'}}
+    VersionId: {name: version_id, in: path, required: true, schema: {$ref: '#/components/schemas/OpaqueId'}}
+    AcceptanceId: {name: acceptance_id, in: path, required: true, schema: {$ref: '#/components/schemas/OpaqueId'}}
+    TicketId: {name: ticket_id, in: path, required: true, schema: {$ref: '#/components/schemas/OpaqueId'}}
+    PartNo: {name: part_no, in: path, required: true, schema: {type: integer, minimum: 1}, description: W1 和 BG 小文本候选固定为 1；不代表通用计划冻结。}
+  headers:
+    RequestId: {required: true, schema: {type: string}}
+    NoStore: {required: true, schema: {type: string, const: no-store}}
+    Traceparent: {description: 可信 W3C Trace Context 响应头。, schema: {type: string}}
+    Tracestate: {description: 适用时回传可信 W3C Trace Context 状态。, schema: {type: string}}
+    Location: {required: true, description: 原批次或原操作地址，不重定向。, schema: {type: string, format: uri-reference}}
+    Authenticate: {required: true, schema: {type: string}}
+    Allow: {required: true, schema: {type: string}}
+    StrongETag: {description: 强 ETag，绑定确切不可变版本。, schema: {type: string}}
+    ContentLength: {description: 当前表示或已授权范围的实际字节长度。, schema: {type: integer, minimum: 0}}
+    ContentDisposition: {description: 下载用安全附件名，预览与媒体类型另行审批。, schema: {type: string}}
+    ContentRange: {required: true, description: 获准单范围的 Content-Range。, schema: {type: string}}
+  responses:
+    Error:
+      description: 采用平台已登记错误码及真实 HTTP 状态；未知与明确失败分离。内容传输例外映射待签。
+      headers: *trace-response
+      content: &error-content {application/json: {schema: {$ref: '#/components/schemas/ErrorEnvelope'}}}
+    Unauthorized:
+      description: 认证失败或过期；不推定任何原写事实。
+      headers:
+        <<: *trace-response
+        WWW-Authenticate: {$ref: '#/components/headers/Authenticate'}
+      content: *error-content
+    MethodNotAllowed:
+      description: 方法不允许，无正文。
+      headers:
+        <<: *trace-response
+        Allow: {$ref: '#/components/headers/Allow'}
+  schemas:
+    OpaqueId: {type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9_.:-]+$'}
+    AcceptanceEpoch: {type: string, pattern: '^[1-9][0-9]{0,18}$', description: 运行时校验正 int64 上界。}
+    SourceKind: {type: string, enum: [WORKFLOW, BACKGROUND, LOCAL]}
+    Purpose: {type: string, enum: [RELEASE, DEBUG]}
+    AcceptanceVersionIds:
+      type: array
+      minItems: 1
+      maxItems: 100
+      uniqueItems: true
+      items: {$ref: '#/components/schemas/OpaqueId'}
+      description: A14 活动通用确切版本集，按规范 ID 升序；只用于原坐标对照，不表示各分支 wire 约束相同。
+    AcceptanceBinding:
+      description: 对照活动 A14 AcceptanceDecisionFact 的通用原保护/原决定坐标（acceptance_id 在 A14 外层）。不是 PUT/GET 线规或授权、持久决定、资格和完整性证据。
+      type: object
+      additionalProperties: false
+      required: [acceptance_id, task_id, attempt_id, source_kind, purpose, execution_id, epoch, proof_ref, version_ids]
+      properties:
+        acceptance_id: {$ref: '#/components/schemas/OpaqueId'}
+        task_id: {$ref: '#/components/schemas/OpaqueId'}
+        attempt_id: {$ref: '#/components/schemas/OpaqueId'}
+        source_kind: {$ref: '#/components/schemas/SourceKind'}
+        purpose: {$ref: '#/components/schemas/Purpose'}
+        execution_id: {$ref: '#/components/schemas/OpaqueId'}
+        epoch: {$ref: '#/components/schemas/AcceptanceEpoch'}
+        proof_ref: {$ref: '#/components/schemas/OpaqueId'}
+        version_ids: {$ref: '#/components/schemas/AcceptanceVersionIds'}
+      if:
+        properties: {source_kind: {const: WORKFLOW}}
+      then:
+        properties:
+          execution_id: {type: string, format: uuid, pattern: '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$'}
+    SuccessFields:
+      type: object
+      required: [code, message, data]
+      properties: {code: {type: integer, const: 0}, message: {type: string, const: success}, data: {type: object}}
+    ErrorEnvelope:
+      type: object
+      additionalProperties: false
+      required: [code, message, data]
+      properties:
+        code: {type: integer, minimum: 100000, maximum: 999999}
+        message: {type: string}
+        data: {type: 'null'}
+    Digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+    Cursor: {type: string, minLength: 1, maxLength: 2048}
+    ArtifactRef:
+      type: object
+      additionalProperties: false
+      required: [id, version_id, digest]
+      properties: &ref-fields
+        id: {$ref: '#/components/schemas/OpaqueId'}
+        version_id: {$ref: '#/components/schemas/OpaqueId'}
+        digest: {$ref: '#/components/schemas/Digest'}
+    Artifact:
+      description: D §5.2 对应现有 CP Artifact 的授权视图，不含正文、对象地址、可转让票据或内部证据。
+      type: object
+      additionalProperties: false
+      required: [id, version_id, digest, name, media_type, size_bytes]
+      properties:
+        <<: *ref-fields
+        name: {type: string, minLength: 1, maxLength: 256}
+        media_type: {type: string, minLength: 1, maxLength: 256}
+        size_bytes: {type: integer, minimum: 0, maximum: 9007199254740991}
+    ArtifactList:
+      type: object
+      additionalProperties: false
+      required: [items, next_cursor]
+      properties:
+        items: {type: array, maxItems: 100, items: {$ref: '#/components/schemas/Artifact'}}
+        next_cursor: {anyOf: [{$ref: '#/components/schemas/Cursor'}, {type: 'null'}]}
+    ArtifactResponse:
+      allOf: [{$ref: '#/components/schemas/SuccessFields'}, {properties: {data: {$ref: '#/components/schemas/Artifact'}}}]
+      unevaluatedProperties: false
+    ArtifactListResponse:
+      allOf: [{$ref: '#/components/schemas/SuccessFields'}, {properties: {data: {$ref: '#/components/schemas/ArtifactList'}}}]
+      unevaluatedProperties: false
+    HeadDecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [decision_ref, expected_head_ref, new_head_ref, accepted_task_id, accepted_attempt_id]
+      properties:
+        decision_ref: {$ref: '#/components/schemas/OpaqueId'}
+        expected_head_ref: {anyOf: [{$ref: '#/components/schemas/ArtifactRef'}, {type: 'null'}]}
+        new_head_ref: {$ref: '#/components/schemas/ArtifactRef'}
+        accepted_task_id: {$ref: '#/components/schemas/OpaqueId'}
+        accepted_attempt_id: {$ref: '#/components/schemas/OpaqueId'}
+    TicketRequest:
+      type: object
+      additionalProperties: false
+      required: [version_id, digest, action]
+      properties:
+        version_id: {$ref: '#/components/schemas/OpaqueId'}
+        digest: {$ref: '#/components/schemas/Digest'}
+        action: {type: string, enum: [READ, DOWNLOAD]}
+    TicketKnownFields:
+      description: 仅已知基础数据的投影；A4 私有动作证据未定，不能只凭本形状转交 URL。
+      x-wire-shape: KNOWN_FIELDS_ONLY
+      type: object
+      required: [url, expires_at, artifact]
+      properties:
+        url: {type: string, format: uri, pattern: '^https://', description: 实际请求运行时还须核对已登记固定受管源。}
+        expires_at: {type: string, format: date-time, pattern: 'Z$'}
+        artifact: {$ref: '#/components/schemas/ArtifactRef'}
+    TicketKnownResponse:
+      allOf: [{$ref: '#/components/schemas/SuccessFields'}, {properties: {data: {$ref: '#/components/schemas/TicketKnownFields'}}}]
+      unevaluatedProperties: false
+    W1StopResponse:
+      allOf:
+        - {$ref: '#/components/schemas/SuccessFields'}
+        - properties: {message: {const: success}, data: {$ref: '#/components/schemas/W1StopReceipt'}}
+      unevaluatedProperties: false
+    BGLookupQuery:
+      type: object
+      additionalProperties: false
+      required: [task_id, attempt_id, source_kind, purpose, execution_id, epoch, evidence_use]
+      properties:
+        task_id: {$ref: '#/components/schemas/BGId'}
+        attempt_id: {$ref: '#/components/schemas/BGId'}
+        source_kind: {const: BACKGROUND}
+        purpose: {const: RELEASE}
+        execution_id: {$ref: '#/components/schemas/BGId'}
+        epoch: {$ref: '#/components/schemas/BGEpoch'}
+        evidence_use: {enum: [FACT, ACCEPTANCE]}
+        proof_ref: {$ref: '#/components/schemas/BGId'}
+      if: {properties: {evidence_use: {const: ACCEPTANCE}}}
+      then: {required: [proof_ref]}
+    BGFact:
+      allOf: [{$ref: '#/components/schemas/BGLookup'}, {properties: {evidence_use: {const: FACT}}}]
+    BGAcceptance:
+      allOf: [{$ref: '#/components/schemas/BGLookup'}, {properties: {evidence_use: {const: ACCEPTANCE}}}]
+    # W1 单根 JSON：从同工作区 W1 候选等形收录，仅改组件前缀。
+    W1Reserve:
+      type: object
+      additionalProperties: false
+      required:
+        - binding
+        - manifest_schema_version
+        - storage_policy_ref
+        - manifest_digest
+        - items
+      properties:
+        binding:
+          $ref: '#/components/schemas/W1WriteBinding'
+        manifest_schema_version:
+          not:
+            type: 'null'
+          description: WORKFLOW 线上类型和值域待成果权威联签，不借用 BACKGROUND 专属常量。
+        storage_policy_ref:
+          $ref: '#/components/schemas/W1Ref'
+        manifest_digest:
+          $ref: '#/components/schemas/W1Digest'
+        items:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            $ref: '#/components/schemas/W1Item'
+    W1WriteBinding:
+      type: object
+      additionalProperties: false
+      required:
+        - task_id
+        - attempt_id
+        - source_kind
+        - purpose
+        - run_id
+        - execution_epoch
+        - lease_owner_ref
+        - input_snapshot_ref
+        - workflow_id
+        - workflow_version_id
+        - definition_digest
+        - dependency_manifest_digest
+        - deadline_at
+        - project_ref
+        - budget_ref
+      properties:
+        task_id:
+          $ref: '#/components/schemas/W1Ref'
+        attempt_id:
+          $ref: '#/components/schemas/W1Ref'
+        source_kind:
+          const: WORKFLOW
+        purpose:
+          const: RELEASE
+        run_id:
+          $ref: '#/components/schemas/W1UUID'
+        execution_epoch:
+          $ref: '#/components/schemas/W1Epoch'
+        lease_owner_ref:
+          $ref: '#/components/schemas/W1Ref'
+        input_snapshot_ref:
+          $ref: '#/components/schemas/W1Ref'
+        workflow_id:
+          $ref: '#/components/schemas/W1UUID'
+        workflow_version_id:
+          $ref: '#/components/schemas/W1UUID'
+        definition_digest:
+          $ref: '#/components/schemas/W1Digest'
+        dependency_manifest_digest:
+          $ref: '#/components/schemas/W1Digest'
+        deadline_at:
+          $ref: '#/components/schemas/W1Time'
+        project_ref:
+          oneOf:
+            - $ref: '#/components/schemas/W1Ref'
+            - type: 'null'
+        budget_ref:
+          oneOf:
+            - $ref: '#/components/schemas/W1Ref'
+            - type: 'null'
+    W1Ref:
+      type: string
+      minLength: 1
+    W1UUID:
+      type: string
+      format: uuid
+    W1Epoch:
+      type: string
+      pattern: ^[1-9][0-9]{0,18}$
+      description: 另验正 int64 上界
+    W1Digest:
+      type: string
+      pattern: ^sha256:[a-f0-9]{64}$
+    W1Time:
+      type: string
+      format: date-time
+      pattern: Z$
+    W1Item:
+      type: object
+      additionalProperties: false
+      required:
+        - slot
+        - name
+        - media_type
+        - size_bytes
+        - digest
+        - role
+        - parts
+      properties:
+        slot:
+          const: 1
+        name:
+          $ref: '#/components/schemas/W1Ref'
+        media_type:
+          const: application/json
+        size_bytes:
+          $ref: '#/components/schemas/W1Size'
+        digest:
+          $ref: '#/components/schemas/W1Digest'
+        role:
+          const: ROOT_RESULT
+        parts:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            $ref: '#/components/schemas/W1PartPlan'
+    W1Size:
+      type: integer
+      minimum: 1
+      maximum: 1048576
+    W1PartPlan:
+      type: object
+      additionalProperties: false
+      required:
+        - part_no
+        - size_bytes
+        - digest
+      properties:
+        part_no:
+          const: 1
+        size_bytes:
+          $ref: '#/components/schemas/W1Size'
+        digest:
+          $ref: '#/components/schemas/W1Digest'
+    W1Submission:
+      type: object
+      additionalProperties: false
+      required:
+        - submission_id
+        - submission_key
+        - manifest_digest
+        - state
+        - uploads
+      properties:
+        submission_id:
+          $ref: '#/components/schemas/W1Ref'
+        submission_key:
+          $ref: '#/components/schemas/W1Ref'
+        manifest_digest:
+          $ref: '#/components/schemas/W1Digest'
+        state:
+          enum:
+            - RESERVED
+            - RECEIVING
+            - VERIFYING
+            - COMMITTED
+            - QUARANTINED
+            - RECOVERY_REQUIRED
+        uploads:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            $ref: '#/components/schemas/W1Upload'
+    W1Upload:
+      type: object
+      additionalProperties: false
+      required:
+        - slot
+        - upload_id
+        - part_no
+        - size_bytes
+        - digest
+      properties:
+        part_no:
+          const: 1
+        size_bytes:
+          $ref: '#/components/schemas/W1Size'
+        digest:
+          $ref: '#/components/schemas/W1Digest'
+        slot:
+          const: 1
+        upload_id:
+          $ref: '#/components/schemas/W1Ref'
+    W1VerifiedPart:
+      allOf:
+        - $ref: '#/components/schemas/W1Part'
+        - properties:
+            state:
+              const: VERIFIED
+    W1Part:
+      type: object
+      additionalProperties: false
+      required:
+        - upload_id
+        - part_no
+        - state
+        - size_bytes
+        - digest
+      properties:
+        part_no:
+          const: 1
+        size_bytes:
+          $ref: '#/components/schemas/W1Size'
+        digest:
+          $ref: '#/components/schemas/W1Digest'
+        upload_id:
+          $ref: '#/components/schemas/W1Ref'
+        state:
+          enum:
+            - PENDING
+            - INTENT
+            - VERIFIED
+            - UNKNOWN
+    W1Commit:
+      type: object
+      additionalProperties: false
+      required:
+        - manifest_digest
+        - binding_digest
+      properties:
+        manifest_digest:
+          $ref: '#/components/schemas/W1Digest'
+        binding_digest:
+          $ref: '#/components/schemas/W1Digest'
+    W1CommitReceipt:
+      type: object
+      additionalProperties: false
+      required:
+        - operation_id
+        - submission_id
+        - status
+      properties:
+        operation_id:
+          $ref: '#/components/schemas/W1Ref'
+        submission_id:
+          $ref: '#/components/schemas/W1Ref'
+        status:
+          const: ACCEPTED
+    W1CommitOperation:
+      type: object
+      additionalProperties: false
+      required:
+        - operation_id
+        - submission_id
+        - status
+        - proof
+        - failure_code
+      properties:
+        operation_id:
+          $ref: '#/components/schemas/W1Ref'
+        submission_id:
+          $ref: '#/components/schemas/W1Ref'
+        status:
+          enum:
+            - ACCEPTED
+            - VERIFYING
+            - SUCCEEDED
+            - FAILED
+            - RECOVERY_REQUIRED
+        proof:
+          oneOf:
+            - $ref: '#/components/schemas/W1Proof'
+            - type: 'null'
+        failure_code:
+          type:
+            - integer
+            - 'null'
+      allOf:
+        - if:
+            properties:
+              status:
+                const: SUCCEEDED
+          then:
+            properties:
+              proof:
+                $ref: '#/components/schemas/W1Proof'
+          else:
+            properties:
+              proof:
+                type: 'null'
+        - if:
+            properties:
+              status:
+                const: FAILED
+          then:
+            properties:
+              failure_code:
+                type: integer
+          else:
+            properties:
+              failure_code:
+                type: 'null'
+    W1Proof:
+      type: object
+      additionalProperties: false
+      required:
+        - proof_ref
+        - submission_id
+        - root_result_ref
+        - artifact_refs
+        - manifest_digest
+        - binding_digest
+        - committed_at
+      properties:
+        proof_ref:
+          $ref: '#/components/schemas/W1Ref'
+        submission_id:
+          $ref: '#/components/schemas/W1Ref'
+        root_result_ref:
+          $ref: '#/components/schemas/W1UUID'
+        artifact_refs:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - version_id
+              - digest
+            properties:
+              id:
+                $ref: '#/components/schemas/W1Ref'
+              version_id:
+                $ref: '#/components/schemas/W1UUID'
+              digest:
+                $ref: '#/components/schemas/W1Digest'
+        manifest_digest:
+          $ref: '#/components/schemas/W1Digest'
+        binding_digest:
+          $ref: '#/components/schemas/W1Digest'
+        committed_at:
+          $ref: '#/components/schemas/W1Time'
+    W1CommitmentQuery:
+      allOf:
+        - $ref: '#/components/schemas/W1FactCoordinates'
+        - required:
+            - evidence_use
+          properties:
+            evidence_use:
+              enum:
+                - FACT
+                - ACCEPTANCE
+            proof_ref:
+              $ref: '#/components/schemas/W1Ref'
+          if:
+            properties:
+              evidence_use:
+                const: ACCEPTANCE
+          then:
+            required:
+              - proof_ref
+      unevaluatedProperties: false
+    W1FactCoordinates:
+      type: object
+      required:
+        - task_id
+        - attempt_id
+        - source_kind
+        - execution_id
+        - epoch
+        - purpose
+      properties:
+        task_id:
+          $ref: '#/components/schemas/W1Ref'
+        attempt_id:
+          $ref: '#/components/schemas/W1Ref'
+        source_kind:
+          const: WORKFLOW
+        execution_id:
+          $ref: '#/components/schemas/W1UUID'
+        epoch:
+          $ref: '#/components/schemas/W1Epoch'
+        purpose:
+          const: RELEASE
+    W1CommitmentFact:
+      oneOf:
+        - $ref: '#/components/schemas/W1FactWithSubmission'
+        - $ref: '#/components/schemas/W1FactWithoutSubmission'
+    W1FactWithSubmission:
+      allOf:
+        - $ref: '#/components/schemas/W1FactCoordinates'
+        - required:
+            - checked_at
+            - submission
+            - operation
+            - proof
+          properties:
+            checked_at:
+              $ref: '#/components/schemas/W1Time'
+            submission:
+              $ref: '#/components/schemas/W1Submission'
+            operation:
+              oneOf:
+                - $ref: '#/components/schemas/W1CommitOperation'
+                - type: 'null'
+            proof:
+              oneOf:
+                - $ref: '#/components/schemas/W1Proof'
+                - type: 'null'
+            write_closure:
+              $ref: '#/components/schemas/W1WriteClosure'
+          if:
+            properties:
+              submission:
+                properties:
+                  state:
+                    const: COMMITTED
+          then:
+            properties:
+              proof:
+                $ref: '#/components/schemas/W1Proof'
+              operation:
+                allOf:
+                  - $ref: '#/components/schemas/W1CommitOperation'
+                  - properties:
+                      status:
+                        const: SUCCEEDED
+          else:
+            properties:
+              proof:
+                type: 'null'
+      unevaluatedProperties: false
+    W1WriteClosure:
+      type: object
+      additionalProperties: false
+      required:
+        - closure_ref
+        - stop_decision_ref
+        - submission_key
+        - commit_key
+        - closed_at
+        - state
+        - drained_at
+      properties:
+        submission_key:
+          $ref: '#/components/schemas/W1Ref'
+        commit_key:
+          $ref: '#/components/schemas/W1Ref'
+        stop_decision_ref:
+          $ref: '#/components/schemas/W1Ref'
+        closure_ref:
+          $ref: '#/components/schemas/W1Ref'
+        closed_at:
+          $ref: '#/components/schemas/W1Time'
+        state:
+          enum:
+            - DRAINING
+            - DRAINED
+        drained_at:
+          oneOf:
+            - $ref: '#/components/schemas/W1Time'
+            - type: 'null'
+      if:
+        properties:
+          state:
+            const: DRAINED
+      then:
+        properties:
+          drained_at:
+            $ref: '#/components/schemas/W1Time'
+      else:
+        properties:
+          drained_at:
+            type: 'null'
+    W1FactWithoutSubmission:
+      allOf:
+        - $ref: '#/components/schemas/W1FactCoordinates'
+        - required:
+            - checked_at
+            - submission
+            - operation
+            - proof
+            - write_closure
+          properties:
+            checked_at:
+              $ref: '#/components/schemas/W1Time'
+            submission:
+              type: 'null'
+            operation:
+              type: 'null'
+            proof:
+              type: 'null'
+            write_closure:
+              $ref: '#/components/schemas/W1WriteClosure'
+      unevaluatedProperties: false
+    W1AcceptanceEvidence:
+      allOf:
+        - $ref: '#/components/schemas/W1FactCoordinates'
+        - required:
+            - proof
+            - evidence_ref
+            - version_ids
+            - retention_revision
+            - checked_at
+            - expires_at
+          properties:
+            proof:
+              $ref: '#/components/schemas/W1Proof'
+            evidence_ref:
+              $ref: '#/components/schemas/W1Ref'
+            version_ids:
+              $ref: '#/components/schemas/W1VersionSet'
+            retention_revision:
+              $ref: '#/components/schemas/W1Ref'
+            checked_at:
+              $ref: '#/components/schemas/W1Time'
+            expires_at:
+              $ref: '#/components/schemas/W1Time'
+      unevaluatedProperties: false
+    W1VersionSet:
+      type: array
+      minItems: 1
+      maxItems: 1
+      items:
+        $ref: '#/components/schemas/W1UUID'
+    W1ProtectAcceptance:
+      type: object
+      additionalProperties: false
+      required:
+        - proof_ref
+        - evidence_ref
+        - retention_revision
+        - version_ids
+        - accept_before
+      properties:
+        proof_ref:
+          $ref: '#/components/schemas/W1Ref'
+        evidence_ref:
+          $ref: '#/components/schemas/W1Ref'
+        retention_revision:
+          $ref: '#/components/schemas/W1Ref'
+        version_ids:
+          $ref: '#/components/schemas/W1VersionSet'
+        accept_before:
+          $ref: '#/components/schemas/W1Time'
+    W1Hold:
+      type: object
+      additionalProperties: false
+      required:
+        - acceptance_id
+        - hold_ref
+        - status
+        - proof_ref
+        - version_ids
+        - accept_before
+      properties:
+        acceptance_id:
+          $ref: '#/components/schemas/W1Ref'
+        hold_ref:
+          $ref: '#/components/schemas/W1Ref'
+        status:
+          enum:
+            - HELD
+            - RELEASED
+        proof_ref:
+          $ref: '#/components/schemas/W1Ref'
+        version_ids:
+          $ref: '#/components/schemas/W1VersionSet'
+        accept_before:
+          $ref: '#/components/schemas/W1Time'
+    W1StopWrite:
+      allOf:
+        - $ref: '#/components/schemas/W1FactCoordinates'
+        - required:
+            - submission_key
+            - commit_key
+            - stop_decision_ref
+          properties:
+            submission_key:
+              $ref: '#/components/schemas/W1Ref'
+            commit_key:
+              $ref: '#/components/schemas/W1Ref'
+            stop_decision_ref:
+              $ref: '#/components/schemas/W1Ref'
+      unevaluatedProperties: false
+    W1StopReceipt:
+      type: object
+      additionalProperties: false
+      required:
+        - task_id
+        - attempt_id
+        - source_kind
+        - execution_id
+        - epoch
+        - purpose
+        - stop_decision_ref
+        - closure_ref
+        - closed_at
+      properties:
+        task_id:
+          $ref: '#/components/schemas/W1Ref'
+        attempt_id:
+          $ref: '#/components/schemas/W1Ref'
+        source_kind:
+          const: WORKFLOW
+        execution_id:
+          $ref: '#/components/schemas/W1UUID'
+        epoch:
+          $ref: '#/components/schemas/W1Epoch'
+        purpose:
+          const: RELEASE
+        stop_decision_ref:
+          $ref: '#/components/schemas/W1Ref'
+        closure_ref:
+          $ref: '#/components/schemas/W1Ref'
+        closed_at:
+          $ref: '#/components/schemas/W1Time'
+      description: 不声明排空。完整的 202 公共回执及 Location 待联签。
+    # P0_BG_TARGET_V1：仅后台小文本候选；同名请求/回执从原对应操作抽出。
+    BGId:
+      type: string
+      minLength: 1
+      maxLength: 128
+      pattern: ^[A-Za-z0-9_.:-]+$
+    BGEpoch:
+      type: string
+      pattern: ^[1-9][0-9]{0,18}$
+      description: 无前导零，且运行时必须拒绝超过有符号 int64 最大值。
+    BGSubmission:
+      type: object
+      required:
+        - binding
+        - manifest_schema_version
+        - storage_policy_ref
+        - manifest_digest
+        - items
+      additionalProperties: false
+      properties:
+        binding:
+          $ref: '#/components/schemas/BGBinding'
+        manifest_schema_version:
+          type: integer
+          const: 1
+        storage_policy_ref:
+          $ref: '#/components/schemas/BGRef'
+        manifest_digest:
+          $ref: '#/components/schemas/BGDigest'
+        items:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            type: object
+            required:
+              - slot
+              - role
+              - name
+              - media_type
+              - size_bytes
+              - digest
+              - parts
+              - source_refs
+            additionalProperties: false
+            properties:
+              slot:
+                const: 1
+              role:
+                const: PRIMARY
+              name:
+                type: string
+                minLength: 1
+              media_type:
+                type: string
+                minLength: 1
+                description: 仅获批小文本策略允许的媒体类型。
+              size_bytes:
+                type: integer
+                minimum: 1
+              digest:
+                $ref: '#/components/schemas/BGDigest'
+              source_refs:
+                type: array
+                maxItems: 0
+                description: 只作空来源声明；须以任务中心事实核验。
+              parts:
+                type: array
+                minItems: 1
+                maxItems: 1
+                items:
+                  type: object
+                  required:
+                    - part_no
+                    - size_bytes
+                    - digest
+                  additionalProperties: false
+                  properties:
+                    part_no:
+                      const: 1
+                    size_bytes:
+                      type: integer
+                      minimum: 1
+                    digest:
+                      $ref: '#/components/schemas/BGDigest'
+    BGBinding:
+      type: object
+      required:
+        - tenant_id
+        - environment_ref
+        - task_id
+        - attempt_id
+        - claim_id
+        - epoch
+        - source_kind
+        - purpose
+        - deadline_at
+        - worker_ref
+        - lane_key
+        - effective_runtime_config_ref
+        - invocation_id
+        - model_ref
+      additionalProperties: false
+      properties:
+        tenant_id:
+          $ref: '#/components/schemas/BGId'
+        environment_ref:
+          $ref: '#/components/schemas/BGId'
+        task_id:
+          $ref: '#/components/schemas/BGId'
+        attempt_id:
+          $ref: '#/components/schemas/BGId'
+        claim_id:
+          $ref: '#/components/schemas/BGId'
+        epoch:
+          $ref: '#/components/schemas/BGEpoch'
+        source_kind:
+          const: BACKGROUND
+        purpose:
+          const: RELEASE
+        deadline_at:
+          $ref: '#/components/schemas/BGTime'
+        worker_ref:
+          $ref: '#/components/schemas/BGId'
+        lane_key:
+          $ref: '#/components/schemas/BGId'
+        effective_runtime_config_ref:
+          $ref: '#/components/schemas/BGRef'
+        invocation_id:
+          description: 仅取可信 Higress 目标后台成功模型 HTTPS 响应头 X-Dashu-Invocation-ID；仍须独立核对任务中心阶段事实。
+          allOf:
+            - $ref: '#/components/schemas/BGId'
+        model_ref:
+          $ref: '#/components/schemas/BGRef'
+    BGTime:
+      type: string
+      format: date-time
+    BGRef:
+      type: object
+      required:
+        - id
+        - version_id
+        - digest
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/BGId'
+        version_id:
+          $ref: '#/components/schemas/BGId'
+        digest:
+          $ref: '#/components/schemas/BGDigest'
+    BGDigest:
+      type: string
+      pattern: ^sha256:[0-9a-f]{64}$
+    BGSubmissionReceipt:
+      type: object
+      required:
+        - submission_id
+        - submission_key
+        - manifest_digest
+        - state
+        - uploads
+      additionalProperties: false
+      properties:
+        submission_id:
+          $ref: '#/components/schemas/BGId'
+        submission_key:
+          $ref: '#/components/schemas/BGId'
+        manifest_digest:
+          $ref: '#/components/schemas/BGDigest'
+        state:
+          type: string
+          minLength: 1
+        uploads:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            type: object
+            required:
+              - slot
+              - upload_id
+              - storage_kind
+              - part_size_bytes
+              - part_count
+              - expires_at
+            additionalProperties: false
+            properties:
+              slot:
+                const: 1
+              upload_id:
+                $ref: '#/components/schemas/BGId'
+              storage_kind:
+                type: string
+                minLength: 1
+              part_size_bytes:
+                type: integer
+                minimum: 1
+              part_count:
+                const: 1
+              expires_at:
+                $ref: '#/components/schemas/BGTime'
+    BGVerifiedPart:
+      allOf:
+        - $ref: '#/components/schemas/BGPartReceipt'
+        - properties:
+            state:
+              const: VERIFIED
+    BGPartReceipt:
+      type: object
+      required:
+        - upload_id
+        - part_no
+        - state
+        - size_bytes
+        - digest
+      additionalProperties: false
+      properties:
+        upload_id:
+          $ref: '#/components/schemas/BGId'
+        part_no:
+          const: 1
+        state:
+          type: string
+          enum:
+            - PENDING
+            - INTENT
+            - VERIFIED
+            - UNKNOWN
+        size_bytes:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+        digest:
+          anyOf:
+            - $ref: '#/components/schemas/BGDigest'
+            - type: 'null'
+      if:
+        properties:
+          state:
+            const: VERIFIED
+      then:
+        properties:
+          size_bytes:
+            type: integer
+          digest:
+            $ref: '#/components/schemas/BGDigest'
+      else:
+        properties:
+          size_bytes:
+            type: 'null'
+          digest:
+            type: 'null'
+    BGCommit:
+      type: object
+      required:
+        - manifest_digest
+        - binding_digest
+      additionalProperties: false
+      properties:
+        manifest_digest:
+          $ref: '#/components/schemas/BGDigest'
+        binding_digest:
+          $ref: '#/components/schemas/BGDigest'
+    BGCommitReceipt:
+      $ref: '#/components/schemas/BGOperation'
+      properties:
+        status:
+          const: ACCEPTED
+    BGOperation:
+      type: object
+      required:
+        - operation_id
+        - submission_id
+        - status
+      additionalProperties: false
+      properties:
+        operation_id:
+          $ref: '#/components/schemas/BGId'
+        submission_id:
+          $ref: '#/components/schemas/BGId'
+        status:
+          enum:
+            - ACCEPTED
+            - VERIFYING
+            - SUCCEEDED
+            - FAILED
+            - RECOVERY_REQUIRED
+        proof_ref:
+          $ref: '#/components/schemas/BGId'
+        artifact_refs:
+          $ref: '#/components/schemas/BGRefSet'
+      if:
+        properties:
+          status:
+            const: SUCCEEDED
+      then:
+        required:
+          - proof_ref
+          - artifact_refs
+      else:
+        not:
+          anyOf:
+            - required:
+                - proof_ref
+            - required:
+                - artifact_refs
+    BGRefSet:
+      type: array
+      minItems: 1
+      maxItems: 1
+      items:
+        $ref: '#/components/schemas/BGRef'
+    BGLookup:
+      type: object
+      required:
+        - evidence_use
+      additionalProperties: false
+      properties:
+        evidence_use:
+          enum:
+            - FACT
+            - ACCEPTANCE
+        submission:
+          $ref: '#/components/schemas/BGSubmissionReceipt'
+        operation:
+          $ref: '#/components/schemas/BGOperation'
+        proof:
+          $ref: '#/components/schemas/BGProof'
+        integrity:
+          $ref: '#/components/schemas/BGIntegrity'
+      if:
+        properties:
+          evidence_use:
+            const: ACCEPTANCE
+      then:
+        required:
+          - proof
+          - integrity
+        not:
+          anyOf:
+            - required:
+                - submission
+            - required:
+                - operation
+      else:
+        oneOf:
+          - required:
+              - submission
+          - required:
+              - operation
+          - required:
+              - proof
+        not:
+          required:
+            - integrity
+    BGProof:
+      type: object
+      required:
+        - submission_id
+        - submission_key
+        - commit_key
+        - manifest_digest
+        - tenant_id
+        - environment_ref
+        - task_id
+        - attempt_id
+        - source_kind
+        - execution_id
+        - epoch
+        - purpose
+        - binding
+        - request_digest
+        - proof_ref
+        - operation_id
+        - committed_at
+        - artifacts
+      additionalProperties: false
+      properties:
+        tenant_id:
+          $ref: '#/components/schemas/BGId'
+        environment_ref:
+          $ref: '#/components/schemas/BGId'
+        task_id:
+          $ref: '#/components/schemas/BGId'
+        attempt_id:
+          $ref: '#/components/schemas/BGId'
+        source_kind:
+          const: BACKGROUND
+        execution_id:
+          $ref: '#/components/schemas/BGId'
+          description: 等于 binding 中原 claim_id。
+        epoch:
+          $ref: '#/components/schemas/BGEpoch'
+        purpose:
+          const: RELEASE
+        submission_id:
+          $ref: '#/components/schemas/BGId'
+        submission_key:
+          $ref: '#/components/schemas/BGId'
+        commit_key:
+          $ref: '#/components/schemas/BGId'
+        manifest_digest:
+          $ref: '#/components/schemas/BGDigest'
+        binding:
+          $ref: '#/components/schemas/BGBinding'
+        request_digest:
+          $ref: '#/components/schemas/BGDigest'
+        proof_ref:
+          $ref: '#/components/schemas/BGId'
+        operation_id:
+          $ref: '#/components/schemas/BGId'
+        committed_at:
+          $ref: '#/components/schemas/BGTime'
+        artifacts:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            type: object
+            required:
+              - id
+              - version_id
+              - digest
+              - size_bytes
+              - role
+            additionalProperties: false
+            properties:
+              id:
+                $ref: '#/components/schemas/BGId'
+              version_id:
+                $ref: '#/components/schemas/BGId'
+              digest:
+                $ref: '#/components/schemas/BGDigest'
+              size_bytes:
+                type: integer
+                minimum: 1
+              role:
+                const: PRIMARY
+    BGIntegrity:
+      type: object
+      required:
+        - evidence_ref
+        - version_ids
+        - retention_revision
+        - expires_at
+      additionalProperties: false
+      properties:
+        evidence_ref:
+          $ref: '#/components/schemas/BGId'
+        version_ids:
+          $ref: '#/components/schemas/BGVersionIds'
+        retention_revision:
+          $ref: '#/components/schemas/BGId'
+        expires_at:
+          $ref: '#/components/schemas/BGTime'
+    BGVersionIds:
+      type: array
+      minItems: 1
+      maxItems: 1
+      items:
+        $ref: '#/components/schemas/BGId'
+    BGProtectAcceptance:
+      type: object
+      required:
+        - proof_ref
+        - evidence_ref
+        - retention_revision
+        - version_ids
+        - accept_before
+      additionalProperties: false
+      properties:
+        proof_ref:
+          $ref: '#/components/schemas/BGId'
+        evidence_ref:
+          $ref: '#/components/schemas/BGId'
+        retention_revision:
+          $ref: '#/components/schemas/BGId'
+        version_ids:
+          $ref: '#/components/schemas/BGVersionIds'
+        accept_before:
+          $ref: '#/components/schemas/BGTime'
+    BGHold:
+      type: object
+      additionalProperties: false
+      required:
+        - acceptance_id
+        - hold_ref
+        - status
+        - proof_ref
+        - version_ids
+        - accept_before
+      properties:
+        acceptance_id:
+          $ref: '#/components/schemas/BGId'
+        hold_ref:
+          $ref: '#/components/schemas/BGId'
+        status:
+          enum:
+            - HELD
+            - RELEASED
+        proof_ref:
+          $ref: '#/components/schemas/BGId'
+        version_ids:
+          $ref: '#/components/schemas/BGVersionIds'
+        accept_before:
+          $ref: '#/components/schemas/BGTime'
