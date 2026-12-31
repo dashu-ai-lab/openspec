@@ -32,7 +32,7 @@
 
 - [x] 5.1 按[Migration Plan](design.md#migration-plan)写明设计冻结→领域空库初始化→契约与适配器冻结→同条件复测与门禁→回退与放行五段，并按[阶段边界与门禁移交](design.md#阶段边界与门禁移交)登记 `CPDB-G1`–`CPDB-G5` 的责任域、销项证据与 `GATE_PENDING`；以五行门禁状态与 `DG/CG/ID-G*` 不受影响逐项核对验证。
 - [x] 5.2 按[后续真实联验计划（未执行）](design.md#后续真实联验计划未执行)写出静态红线核对、空库与门禁反例、隔离空库执行、跨租户/幂等/撤权恢复断言与收尾步骤；以[04 代码组织与分层规范 §3.1](<../../../../02-约束规范/04 - 代码组织与分层规范 V1.0（评审稿）.md>) 的联调六步对照验证，设计阶段不执行、不勾选 `P0-*`/`REL-*` Case。
-- [x] 5.3 在 `dashu-document/` 下执行 `openspec validate dashu-control-plane-db --strict` 与 `openspec status --change dashu-control-plane-db`，核对 proposal/specs/design/tasks 四制品顺序、能力路径 `control-plane-db` 与规格场景格式；以命令输出无错误且状态显示规划产物齐全验证，结果只证明材料完整。
+- [x] 5.3 在 `dashu-document/` 下执行 `openspec validate dashu-control-panel-db --strict` 与 `openspec status --change dashu-control-panel-db`，核对 proposal/specs/design/tasks 四制品顺序、能力路径 `control-plane-db` 与规格场景格式；以命令输出无错误且状态显示规划产物齐全验证，结果只证明材料完整。
 - [x] 5.4 静态复核四制品的相对链接、`CPDB-01`–`CPDB-08` 与设计要求逐项对应、13 库／7 工程标识归属与零业务库结论一致；以核对清单验证未新增业务代码或 DDL、未改既有 `schema.sql`/`grants/`/`check_layout.py`/部署配置、未改控制面公开 V1.0.10 与各域 API 契约、未启用候选、未把增量规格并入 `openspec/specs/`。
 
 ## Workflow follow-up

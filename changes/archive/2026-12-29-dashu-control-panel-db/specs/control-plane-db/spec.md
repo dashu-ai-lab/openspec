@@ -20,7 +20,7 @@
 
 ### Requirement: CPDB-02 控制面零业务库与不建表清单
 
-`dashu-control-plane` SHALL 无自有逻辑库、无空库初始化入口、无 `database/` 目录或同名 SQL 基线，不持有下游数据库连接与凭据。控制面不建业务表、全局幂等表、全局事件收件箱、只读投影、审批/任务/额度镜像与缓存权威；持久操作、回执、租约、审批、权限、额度与审计只由事实所有者域保存。
+`dashu-control-panel` SHALL 无自有逻辑库、无空库初始化入口、无 `database/` 目录或同名 SQL 基线，不持有下游数据库连接与凭据。控制面不建业务表、全局幂等表、全局事件收件箱、只读投影、审批/任务/额度镜像与缓存权威；持久操作、回执、租约、审批、权限、额度与审计只由事实所有者域保存。
 
 #### Scenario: 无数据库配置启动
 - **WHEN** 在隔离环境启动控制面 BFF 且不提供任何 PostgreSQL 地址、账号或凭据
@@ -55,7 +55,7 @@
 - **THEN** 在 `<模块>/database/<库名>/` 下生成唯一 `<库名>.sql`，逐字段中文注释齐备，且统一入口登记与 `check_refs` 单库门禁仍以 `schema.sql` 为准
 
 #### Scenario: 控制面被要求生成同名 SQL
-- **WHEN** 要求把库表设计产物放入 `dashu-control-plane/database/`
+- **WHEN** 要求把库表设计产物放入 `dashu-control-panel/database/`
 - **THEN** 依据零业务库裁决拒绝生成，登记口径冲突与责任域，不创建目录、SQL 或 DSN 配置
 
 ### Requirement: CPDB-05 字段级中文注释契约
@@ -92,7 +92,7 @@
 
 ### Requirement: CPDB-08 差异登记、门禁移交与静态校验
 
-方案冲突、协议冲突与目录口径冲突 SHALL 分开登记并指名承接责任域；`CPDB-G1`–`CPDB-G5` 门禁保持 `GATE_PENDING`。本变更 MUST 通过 `openspec validate dashu-control-plane-db --strict` 与 `openspec status --change dashu-control-plane-db`，且只交付设计侧材料。
+方案冲突、协议冲突与目录口径冲突 SHALL 分开登记并指名承接责任域；`CPDB-G1`–`CPDB-G5` 门禁保持 `GATE_PENDING`。本变更 MUST 通过 `openspec validate dashu-control-panel-db --strict` 与 `openspec status --change dashu-control-panel-db`，且只交付设计侧材料。
 
 #### Scenario: 严格校验被当作冻结或放行
 - **WHEN** 严格校验与四制品静态核对通过

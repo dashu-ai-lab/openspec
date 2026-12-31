@@ -44,7 +44,7 @@
 
 ### Requirement: KDB-04 库归属与持久化责任映射
 
-库归属 MUST 以总体 §11 数据所有权表格与工程门禁为责任基线，并承接[13 库归属映射](<../../../2026-12-28-database-service-layout/design.md#归属映射设计裁决送审口径不是签认>)与[控制面 D3 归属表](<../../../2026-12-29-dashu-control-plane-db/design.md#d3-库归属与持久化责任映射>)：`task-tariff`、`directory-delivery` 与网关扩展 4 库的送审口径及 `Q1`–`Q8` 待决状态原样保留。可信执行绑定与完整输入证据归 Harness/Engine，精确文档版本与源 ACL 归源系统及 RAGFlow，派生内容归各自数据所有者，收费检索出站的身份、网关与计量归 Identity／Higress／计量服务；上下文库 MUST NOT 跨库 JOIN、建跨库外键、共享写账号或参与分布式事务，域外事实由权威 API 在线校验。
+库归属 MUST 以总体 §11 数据所有权表格与工程门禁为责任基线，并承接[13 库归属映射](<../../../2026-12-28-database-service-layout/design.md#归属映射设计裁决送审口径不是签认>)与[控制面 D3 归属表](<../../../2026-12-29-dashu-control-panel-db/design.md#d3-库归属与持久化责任映射>)：`task-tariff`、`directory-delivery` 与网关扩展 4 库的送审口径及 `Q1`–`Q8` 待决状态原样保留。可信执行绑定与完整输入证据归 Harness/Engine，精确文档版本与源 ACL 归源系统及 RAGFlow，派生内容归各自数据所有者，收费检索出站的身份、网关与计量归 Identity／Higress／计量服务；上下文库 MUST NOT 跨库 JOIN、建跨库外键、共享写账号或参与分布式事务，域外事实由权威 API 在线校验。
 
 #### Scenario: 域外事实被要求复制进上下文库
 - **WHEN** 有人建议在上下文库保存任务/attempt/租约、审批/权限副本、资源版本权威、模型调用账本、成果元数据或执行日志镜像

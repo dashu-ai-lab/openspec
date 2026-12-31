@@ -27,7 +27,7 @@
 
 ### Modified Capabilities
 
-无。[`control-panel-api-contract`](<../../specs/control-panel-api-contract/spec.md>)、[`artifact-db`](<../../specs/artifact-db/spec.md>) 与 [`workflow-definition-api`](<../../specs/workflow-definition-api/spec.md>) 仅作公开投影、门禁与设计分层的对齐依赖，本变更不改其要求；8 项公开映射仍由 `dashu-control-plane/openapi.control-v2-target.yaml` 承载，不改控制面公开 `/api/v2` 的方法、路径、`operationId` 与状态语义。
+无。[`control-panel-api-contract`](<../../specs/control-panel-api-contract/spec.md>)、[`artifact-db`](<../../specs/artifact-db/spec.md>) 与 [`workflow-definition-api`](<../../specs/workflow-definition-api/spec.md>) 仅作公开投影、门禁与设计分层的对齐依赖，本变更不改其要求；8 项公开映射仍由 `dashu-control-panel/openapi.control-v2-target.yaml` 承载，不改控制面公开 `/api/v2` 的方法、路径、`operationId` 与状态语义。
 
 ## Impact
 

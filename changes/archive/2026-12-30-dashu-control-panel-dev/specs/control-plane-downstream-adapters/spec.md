@@ -20,7 +20,7 @@
 
 ### Requirement: CPD-02 零业务库与零下游凭据红线
 
-`dashu-control-plane` SHALL 保持零业务库：不建 `database/` 基线、业务表、全局幂等表、全局事件收件箱、只读投影、审批／任务／额度镜像与编排状态域；不持有 DB pool、`database/sql`、SQL 驱动、Repository、跨服务事务或下游数据库连接与凭据，也不配置 `CONTROL_DATABASE_URL`。架构红线测试 MUST 断言依赖图中无 `database/sql`、非标准库依赖、`/persistence/` 与 `/migrations`。
+`dashu-control-panel` SHALL 保持零业务库：不建 `database/` 基线、业务表、全局幂等表、全局事件收件箱、只读投影、审批／任务／额度镜像与编排状态域；不持有 DB pool、`database/sql`、SQL 驱动、Repository、跨服务事务或下游数据库连接与凭据，也不配置 `CONTROL_DATABASE_URL`。架构红线测试 MUST 断言依赖图中无 `database/sql`、非标准库依赖、`/persistence/` 与 `/migrations`。
 
 #### Scenario: 启动配置含下游 DSN
 - **WHEN** 进程启动配置出现 `CONTROL_DATABASE_URL` 或任何下游数据库连接凭据

@@ -3,7 +3,7 @@
 ## Context
 
 - 设计基线为[桌面客户端详细设计 V1.2](<../../../dashu-document/01-技术方案/大树桌面客户端详细设计-正式版-V1.2.md>) §12–§15、[桌面对外 HTTP API 详细设计：开放式任务主链路](<../../../dashu-document/03-接口协议/03-客户端消费说明/桌面对外 HTTP API 详细设计：开放式任务主链路.md>)、[接口评审状态清单](<../../../dashu-document/03-接口协议/04-索引与台账/接口评审状态清单.md>)、[04 代码组织与分层规范](<../../../dashu-document/02-约束规范/04 - 代码组织与分层规范 V1.0（评审稿）.md>) 与[07 OpenSpec 约束](<../../../dashu-document/02-约束规范/07 - OpenSpec 规范驱动开发约束 V1.0.md>)。
-- `dashu-control-plane/openapi.control-v2-target.yaml`（`1.0.10-review`，103 路径/121 操作）是目标契约，其中仅约 22 个操作在 `identity-pilot`＋`task-bff-pilot`＋三个可选只读试点下有真实下游接线；`dashu-artifact`、`dashu-rd`、`dashu-integration` 无业务代码，成果票据与下载无真实兑现。
+- `dashu-control-panel/openapi.control-v2-target.yaml`（`1.0.10-review`，103 路径/121 操作）是目标契约，其中仅约 22 个操作在 `identity-pilot`＋`task-bff-pilot`＋三个可选只读试点下有真实下游接线；`dashu-artifact`、`dashu-rd`、`dashu-integration` 无业务代码，成果票据与下载无真实兑现。
 - `dashu-desktop` 现有约 9500 行：`vite.config.mts` 的 `__MANAGED_LOGIN__` 切出两套工作台树，`src/pages` 直调原生命令且混有本地 Mock，`src/data/controlApi.ts`（825 行）内含不可达的 TypeScript 恢复链，`src-tauri/src/task_recovery.rs`（505 行）未被编译特性启用也未注册 IPC，`src-tauri/src/managed_login_https.rs`（2275 行，约 40% 为测试）、`src/pages/Workspace.tsx`（627 行）、`src/pages/EmployeeWork.tsx`（490 行）存在大量压缩单行与重复逻辑；`open_dify_studio` 与 Dify 表单残留仍在。本机 Harness 对话、流式、停止、逐轮模型与 Skill/MCP 装配、受管浏览器/密码登录及 Secure Enclave DPoP 已有真实实现，应保留并复用。
 - 用户已裁决：范围收敛为 A+B0+B1，只接真实可用接口，本期实现 macOS OS 级沙箱，统一工作台并清理冗余。
 

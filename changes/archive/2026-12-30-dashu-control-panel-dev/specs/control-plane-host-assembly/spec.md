@@ -8,7 +8,7 @@
 
 ### Requirement: CPH-01 单一组合根与分层归位
 
-宿主 SHALL 以 `cmd/control-plane-api` 为唯一组合根并只承载单一监听，配置读取 `Load()`、静态校验 `Validate()` 与 `assemble()` 分离；依赖方向为 `transport → application → domain`，`infrastructure` 实现应用窄端口并在启动注入。领域代码 MUST NOT 依赖 HTTP 框架、数据库驱动、配置中心或第三方 SDK；模块名与目录名统一为 `dashu-control-plane`，`go.mod` 保持零外部依赖。
+宿主 SHALL 以 `cmd/control-plane-api` 为唯一组合根并只承载单一监听，配置读取 `Load()`、静态校验 `Validate()` 与 `assemble()` 分离；依赖方向为 `transport → application → domain`，`infrastructure` 实现应用窄端口并在启动注入。领域代码 MUST NOT 依赖 HTTP 框架、数据库驱动、配置中心或第三方 SDK；模块名与目录名统一为 `dashu-control-panel`，`go.mod` 保持零外部依赖。
 
 #### Scenario: 分层依赖与组合根静态断言
 - **WHEN** 运行架构红线测试与 `go list -deps` 检查新增／修改后的代码
@@ -68,11 +68,11 @@
 
 ### Requirement: CPH-06 存量整改与架构红线同步（用户裁决 2026-12-30）
 
-装配文件与架构红线测试 SHALL 从 `internal/bootstrap` 归入 `cmd/control-plane-api`，`go.mod` 模块名改为 `dashu-control-plane` 并同步 53 个 Go 文件导入前缀与 `architecture_test.go` 的硬编码断言；`/api/v1` 到 `/api/v2` 的自动双轨映射 MUST 删除且不保留别名，空的 `persistence/postgres` 历史空壳不复活。整改只改变装配位置、标识与兼容路由，不改变正式 `/api/v2` 行为。
+装配文件与架构红线测试 SHALL 从 `internal/bootstrap` 归入 `cmd/control-plane-api`，`go.mod` 模块名改为 `dashu-control-panel` 并同步 53 个 Go 文件导入前缀与 `architecture_test.go` 的硬编码断言；`/api/v1` 到 `/api/v2` 的自动双轨映射 MUST 删除且不保留别名，空的 `persistence/postgres` 历史空壳不复活。整改只改变装配位置、标识与兼容路由，不改变正式 `/api/v2` 行为。
 
 #### Scenario: 模块名与导入前缀核对
 - **WHEN** 静态检索 `go.mod`、Go 导入与架构测试中的模块前缀
-- **THEN** 均为 `dashu-control-plane`，旧 `control-plane-api/` 前缀命中 0 次，架构红线断言随新前缀仍可执行
+- **THEN** 均为 `dashu-control-panel`，旧 `control-plane-api/` 前缀命中 0 次，架构红线断言随新前缀仍可执行
 
 #### Scenario: v1 双轨与空壳目录核对
 - **WHEN** 检索路由注册代码与 `internal/infrastructure/persistence/postgres`
@@ -80,7 +80,7 @@
 
 ### Requirement: CPH-07 六类冲突登记与门禁移交
 
-宿主 SHALL 按六类口径登记归属、方案命名与目录、协议、门禁、历史证据与版本状态冲突，并逐条给出承接位置、默认阻断行为、责任域与所需证据；`CPDB-G1`–`G5`、Q1–Q6、J1–J4、D1–D5、幂等保留期与预览／游标／预算 `proposed` 值、`M0`–`M3` 与 `P0-BG`／`P0-LOCAL`／`P1-MCP` 放行顺序保持 `GATE_PENDING`。`openspec validate dashu-control-plane-dev --strict` 通过只证明材料自洽。
+宿主 SHALL 按六类口径登记归属、方案命名与目录、协议、门禁、历史证据与版本状态冲突，并逐条给出承接位置、默认阻断行为、责任域与所需证据；`CPDB-G1`–`G5`、Q1–Q6、J1–J4、D1–D5、幂等保留期与预览／游标／预算 `proposed` 值、`M0`–`M3` 与 `P0-BG`／`P0-LOCAL`／`P1-MCP` 放行顺序保持 `GATE_PENDING`。`openspec validate dashu-control-panel-dev --strict` 通过只证明材料自洽。
 
 #### Scenario: 冲突与门禁台账复核
 - **WHEN** 汇总六类冲突表与门禁台账并核对归档裁决

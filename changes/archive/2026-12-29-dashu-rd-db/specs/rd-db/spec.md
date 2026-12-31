@@ -20,7 +20,7 @@
 
 ### Requirement: RDDB-02 「是否需要数据库」结论与两库归属
 
-`dashu-rd` SHALL 需要数据库且为两个独立逻辑库：项目管理域的 `project_management` 与研发协作域的 `rd_collaboration`。两域各自有自有持久事实，MUST NOT 塞进资源域／任务中心／成果域，MUST NOT 由[控制面零业务库裁决](<../../../../archive/2026-12-29-dashu-control-plane-db/design.md#d2-控制面零业务库裁决与不建表清单>)的 BFF 代管。两库为[DCG `Q3`／`Q6` 独立候选库名实不符](<../../../../archive/2026-12-28-database-directory-governance/design.md#d2-评审区三分与归位规则>)的送审口径候选升格，MUST NOT 改 13 库／7 工程标识与 12 部署单元计数、不写成第 14/15 个已登记逻辑库、不合并两库、不挂控制面。两库 MUST 各自独立数据库、所有者、连接、最小权限运行角色与本地事务，MUST NOT 出现跨库外键、JOIN、共享写账号或跨领域事务；研发单向依赖项目权威、通用平台路径不依赖两域，域外只存稳定引用并由权威 API 在线校验。
+`dashu-rd` SHALL 需要数据库且为两个独立逻辑库：项目管理域的 `project_management` 与研发协作域的 `rd_collaboration`。两域各自有自有持久事实，MUST NOT 塞进资源域／任务中心／成果域，MUST NOT 由[控制面零业务库裁决](<../../../../archive/2026-12-29-dashu-control-panel-db/design.md#d2-控制面零业务库裁决与不建表清单>)的 BFF 代管。两库为[DCG `Q3`／`Q6` 独立候选库名实不符](<../../../../archive/2026-12-28-database-directory-governance/design.md#d2-评审区三分与归位规则>)的送审口径候选升格，MUST NOT 改 13 库／7 工程标识与 12 部署单元计数、不写成第 14/15 个已登记逻辑库、不合并两库、不挂控制面。两库 MUST 各自独立数据库、所有者、连接、最小权限运行角色与本地事务，MUST NOT 出现跨库外键、JOIN、共享写账号或跨领域事务；研发单向依赖项目权威、通用平台路径不依赖两域，域外只存稳定引用并由权威 API 在线校验。
 
 #### Scenario: 两库事实被要求并入既有权威域或控制面
 - **WHEN** 有人建议把项目与需求事实并入资源域 `cp_catalog`、任务中心 `task_runtime`、成果服务，或由控制面 BFF 代管规格与追溯，或把两库合为一库并共享连接

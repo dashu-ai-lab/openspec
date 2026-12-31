@@ -2,7 +2,7 @@
 
 ## Context
 
-动机见 [proposal.md](proposal.md#why)。权威基准依次为[总体方案 V3.5](<../../../dashu-document/01-技术方案/大树总体技术方案-正式版-V3.5.md>) §2/§11、[控制面专项设计 V1.3](<../../../dashu-document/01-技术方案/大树控制面专项设计-正式版-V1.3.md>) §5/§8/§9、[控制面 API 协议 V1.0.10](<../../../dashu-document/03-接口协议/01-平台权威契约/大树控制面 API 协议-正式版-V1.0.10.md>) §1–§6（评审通过、现行开发与验收基准）、[目标 OpenAPI](<../../../dashu-control-plane/openapi.control-v2-target.yaml>) 与[同源生成协议](<../../../dashu-control-plane/control-plane-api-protocol.md>)（字段级线规唯一正文）、[交接契约联合评审稿](<../../../dashu-document/03-接口协议/01-平台权威契约/大树控制面 API 交接契约修订（联合评审稿）.md>)（待联合评审，未冻结）、[控制面零业务库归档设计](<../archive/2026-12-29-dashu-control-plane-db/design.md>) 与[07 OpenSpec 约束](<../../../dashu-document/02-约束规范/07 - OpenSpec 规范驱动开发约束 V1.0.md>)；[接口评审状态清单](<../../../dashu-document/03-接口协议/04-索引与台账/接口评审状态清单.md>) 与[归档索引](<../../../dashu-document/归档索引.md>) 用于门禁状态口径，「定稿与启用分离」「归档 ≠ 解除 ≠ 启用」贯穿全文。
+动机见 [proposal.md](proposal.md#why)。权威基准依次为[总体方案 V3.5](<../../../dashu-document/01-技术方案/大树总体技术方案-正式版-V3.5.md>) §2/§11、[控制面专项设计 V1.3](<../../../dashu-document/01-技术方案/大树控制面专项设计-正式版-V1.3.md>) §5/§8/§9、[控制面 API 协议 V1.0.10](<../../../dashu-document/03-接口协议/01-平台权威契约/大树控制面 API 协议-正式版-V1.0.10.md>) §1–§6（评审通过、现行开发与验收基准）、[目标 OpenAPI](<../../../dashu-control-panel/openapi.control-v2-target.yaml>) 与[同源生成协议](<../../../dashu-control-panel/control-plane-api-protocol.md>)（字段级线规唯一正文）、[交接契约联合评审稿](<../../../dashu-document/03-接口协议/01-平台权威契约/大树控制面 API 交接契约修订（联合评审稿）.md>)（待联合评审，未冻结）、[控制面零业务库归档设计](<../archive/2026-12-29-dashu-control-panel-db/design.md>) 与[07 OpenSpec 约束](<../../../dashu-document/02-约束规范/07 - OpenSpec 规范驱动开发约束 V1.0.md>)；[接口评审状态清单](<../../../dashu-document/03-接口协议/04-索引与台账/接口评审状态清单.md>) 与[归档索引](<../../../dashu-document/归档索引.md>) 用于门禁状态口径，「定稿与启用分离」「归档 ≠ 解除 ≠ 启用」贯穿全文。
 
 关键现状：`cmd/control-plane-api/main.go` 是唯一入口但只监听 `127.0.0.1` 并打 `LOCAL ONLY`；`internal/bootstrap/config.go` 仅允许四种本地／试点模式且 `production startup is disabled`，禁止 `CONTROL_DATABASE_URL`；`wiring.go:190` 的 `API(c)` 为 119 行，装配以 `Mount*` 叠加窄端口、按 pilot 隔离证书。`go.mod` 为 `control-plane-api`／`go 1.24.0`／零外部依赖，53 个 Go 文件硬编码该前缀且 `architecture_test.go` 把前缀写进断言；`internal/transport/httpapi/server.go` 的 `add()` 把多数 `/api/v1/...` 自动映射到 `/api/v2/...`，`openapi.control-v2-local-demo.yaml` 只覆盖 33 条 Mock 路径；`cmd/control-migrate`、`cmd/control-worker`、`internal/infrastructure/persistence/postgres` 是历史空壳。目标契约已有 103 路径／121 操作、9 个分组、115 项单一领域入口、5 项多域归属、97 项 `TARGET_DOWNSTREAM_GAP` 与 24 项 `TARGET_ADAPTER_VERIFICATION`，`generate_control_protocol.py`／`generate_target_runtime.py` 已能从单一模型复验目录与生成端口，但运行时仍无逐操作装配、无 `--check-config`／`--check-assembly` 分面、无 `internal/platform/specconst` 常量包与静态检查脚本。J1–J4、D1–D5、`CPDB-G1`–`G5` 与 Q1–Q6 仍为待签／`GATE_PENDING`；`go1.24.0` 同条件复测未取得。
 
@@ -24,7 +24,7 @@
 
 ### D3 单一组合根、cmd 装配归位与模块名统一（用户裁决 2026-12-30）
 
-把 `config.go`／`wiring.go`／架构红线测试从 `internal/bootstrap` 归入 `cmd/control-plane-api`，拆为 `Load()` 读独立前缀环境变量、`Validate()` 静态校验与 `assemble(cfg)` 唯一组合根（不监听、不调用工具，供 `--check-assembly` 复用）；`main.go` 只保留单一监听与优雅停机。依赖方向为 `transport → application → domain`，`infrastructure` 实现应用窄端口并在启动注入；`go.mod` 模块名改为 `dashu-control-plane`，同步 53 个 Go 文件导入前缀与 `architecture_test.go:30`／`TestLayerDependencies` 的硬编码断言，保持零外部依赖。**取舍／备选：** 保留 `internal/bootstrap` 可少改文件但与其它服务的 `cmd` 惯例分裂；保留旧模块名则目录与运行单元标识继续不一致，故都不选；改名是机械替换，不改包语义与正式接口行为。
+把 `config.go`／`wiring.go`／架构红线测试从 `internal/bootstrap` 归入 `cmd/control-plane-api`，拆为 `Load()` 读独立前缀环境变量、`Validate()` 静态校验与 `assemble(cfg)` 唯一组合根（不监听、不调用工具，供 `--check-assembly` 复用）；`main.go` 只保留单一监听与优雅停机。依赖方向为 `transport → application → domain`，`infrastructure` 实现应用窄端口并在启动注入；`go.mod` 模块名改为 `dashu-control-panel`，同步 53 个 Go 文件导入前缀与 `architecture_test.go:30`／`TestLayerDependencies` 的硬编码断言，保持零外部依赖。**取舍／备选：** 保留 `internal/bootstrap` 可少改文件但与其它服务的 `cmd` 惯例分裂；保留旧模块名则目录与运行单元标识继续不一致，故都不选；改名是机械替换，不改包语义与正式接口行为。
 
 ### D4 双分支认证与逐动作授权
 
@@ -56,12 +56,12 @@
 
 ### D11 六类冲突登记
 
-按[控制面零业务库归档设计](<../archive/2026-12-29-dashu-control-plane-db/design.md#方案问题与协议问题登记>) 的六类口径登记：
+按[控制面零业务库归档设计](<../archive/2026-12-29-dashu-control-panel-db/design.md#方案问题与协议问题登记>) 的六类口径登记：
 
 | 冲突类别 | 登记内容 | 默认阻断 |
 |---|---|---|
 | 归属冲突 | 13 库／7 工程标识；`task-tariff`、`directory-delivery`、网关扩展 4 库送审；`enterprise:*` 非部署地址；12 部署单元口径 | 不改库归属计数、不物理移动目录、不把目标私有入口注册为已部署 |
-| 方案命名与目录冲突 | 提示词「各模块库表置于代码 `database` 目录」、代码目录 `<库名>.sql` 评审稿 vs 统一 `schema.sql`、`access/dashu-control-plane` 迁移前工程基线 | 拒绝为 BFF 生成 SQL；以工作区 `dashu-control-plane/` 为代码口径，不改正式文档 |
+| 方案命名与目录冲突 | 提示词「各模块库表置于代码 `database` 目录」、代码目录 `<库名>.sql` 评审稿 vs 统一 `schema.sql`、`access/dashu-control-panel` 迁移前工程基线 | 拒绝为 BFF 生成 SQL；以工作区 `dashu-control-panel/` 为代码口径，不改正式文档 |
 | 协议冲突 | `x-contract-status` 措辞 vs `x-implementation-status` 实字段；正式版编号 `77A`／`98A` vs 生成协议重编号；评审稿确认头／证据字段未并入正式版；`409003` 未获准 | 按 `operationId`＋方法＋路径解析目标 OpenAPI，不新增编号／状态枚举／候选头，不启用 `409003` |
 | 门禁冲突 | J1–J4、D1–D5、`CPDB-G1`–`G5`、Q1–Q6、`M0`–`M3` 与 `P0-BG`／`P0-LOCAL`／`P1-MCP` 放行顺序、真实链路验收矩阵 | 保持 `GATE_PENDING`／待签，不勾选验收 Case，不把严格校验当放行 |
 | 历史证据冲突 | 空 `cmd/control-migrate`／`cmd/control-worker`／`persistence/postgres`、`/api/v1` 过渡双轨、旧模块名前缀、`openapi.panel-local-demo.yaml` 与 33 条 Mock 路径 | 只登记与只读对齐，不复活历史空壳、不以旧前缀／旧草案反推正式基线 |
@@ -101,13 +101,13 @@
 
 ## Migration Plan
 
-1. **静态基线核对（无写操作）**：以目标 OpenAPI、同源生成协议与正式版核对 103 路径／121 操作、9 分组、115 项私有入口与 23 个错误码；登记 D11 六类冲突与门禁台账；`generate_control_protocol.py --check --check-published --check-handoff`、`generate_target_runtime.py --check` 与 `openspec validate dashu-control-plane-dev --strict` 只产离线证据。
+1. **静态基线核对（无写操作）**：以目标 OpenAPI、同源生成协议与正式版核对 103 路径／121 操作、9 分组、115 项私有入口与 23 个错误码；登记 D11 六类冲突与门禁台账；`generate_control_protocol.py --check --check-published --check-handoff`、`generate_target_runtime.py --check` 与 `openspec validate dashu-control-panel-dev --strict` 只产离线证据。
 2. **骨架与公共底座**：按 D3 把配置／装配／架构测试归入 `cmd/control-plane-api`，统一模块名并同步 53 个文件前缀；建立 `internal/platform/specconst` 常量包、`Load()`／`Validate()`／`assemble()` 与 `--check-config`／`--check-assembly`；按 D5 落地信封、错误码、追踪、405 与路径策略。
 3. **逐操作装配与双分支授权**：按 D2/D4 装配 121 项目录与 `x-permission-action` 元数据，实现桌面 Bearer／Web Cookie 分离、`default: DENY` 与逐动作／逐对象验权；每组自带表驱动单测与静态分层断言。
 4. **按能力组落地**：写命令幂等／条件写／受理／原键恢复 → 读侧游标与逐页验权 → 115 项下游适配器与故障映射；每组同步更新生成元数据一致性测试，不改目标契约正文。
 5. **存量收敛与候选门禁**：按 D12 清理 `/api/v1` 双轨与新增／修改代码偏差；按 D9 启用 `production` 装配校验；按 D10 把候选只登记为默认关闭的门禁台账，验证默认启动路由清点、候选 `404001` 与 `GATE_PENDING` 不变。
-6. **联调与证据**：按 D13 与[04 §3.1](<../../../dashu-document/02-约束规范/04 - 代码组织与分层规范 V1.0（评审稿）.md#31-自动化联调测试规范强制>) 运行可重复联调入口并标证据等级；执行 `go test ./... -count=1`／`go vet ./...`／`go test -race ./... -count=1`、静态检查脚本、`openspec validate dashu-control-plane-dev --strict` 与 `openspec status --change dashu-control-plane-dev`；未具备权威条件时保留阻塞登记。
-7. **回滚**：本变更只改 `dashu-control-plane` 代码、装配与测试，不涉及生产 DDL、数据回填或目标契约正文；回滚即恢复上一候选版本并撤销 `production` 装配与路由注册，试点／候选开关与门禁状态随版本回退，不改写权威域已受理事实、不复活 v1 别名或历史空壳，不因回滚解除 `GATE_PENDING`。
+6. **联调与证据**：按 D13 与[04 §3.1](<../../../dashu-document/02-约束规范/04 - 代码组织与分层规范 V1.0（评审稿）.md#31-自动化联调测试规范强制>) 运行可重复联调入口并标证据等级；执行 `go test ./... -count=1`／`go vet ./...`／`go test -race ./... -count=1`、静态检查脚本、`openspec validate dashu-control-panel-dev --strict` 与 `openspec status --change dashu-control-panel-dev`；未具备权威条件时保留阻塞登记。
+7. **回滚**：本变更只改 `dashu-control-panel` 代码、装配与测试，不涉及生产 DDL、数据回填或目标契约正文；回滚即恢复上一候选版本并撤销 `production` 装配与路由注册，试点／候选开关与门禁状态随版本回退，不改写权威域已受理事实、不复活 v1 别名或历史空壳，不因回滚解除 `GATE_PENDING`。
 
 ## 阶段边界与门禁移交
 
@@ -134,17 +134,17 @@
 | D3 | 交接联合评审稿 §6.2／§6.3 五条签认项 | 不启用自动查证、既有读路径独立验权 | 任务中心 + 权限与成果责任域 | 五条签认项逐项联签与证据留痕 | `GATE_PENDING` |
 | D4 | 交接联合评审稿 §6.2 联签设计 | 原回执保护口径未签认前不启用 | 控制面协议 + 各权威域 | 责任域联签与原回执反例复验 | `GATE_PENDING` |
 | D5 | 交接联合评审稿 §6.2 联签设计 | 关旧证据口径未签认前不启用 | 控制面协议 + 审批域 | 责任域联签与证据关旧记录 | `GATE_PENDING` |
-| CPDB-G1 | 归档 `dashu-control-plane-db` 设计 D1／迁移计划 1 | 未签认前不冻结零业务库结论与归属映射 | 控制面 + 数据库负责人 + 各领域责任人 | 责任域联签、四制品严格校验、布局与注释覆盖 | `GATE_PENDING` |
-| CPDB-G2 | 归档 `dashu-control-plane-db` 迁移计划 2 | 空库未初始化前不回填、不重授角色 | DBA + 各领域责任人 | DBA 执行记录、授权白名单、CI 空库与角色隔离验证 | `GATE_PENDING` |
-| CPDB-G3 | 归档 `dashu-control-plane-db` 迁移计划 3 | 权威域未公布值前不冻结适配器与事件信封 | 各权威域 + 控制面协议 | 权威域公布值与控制面协议核对结果 | `GATE_PENDING` |
-| CPDB-G4 | 归档 `dashu-control-plane-db` 迁移计划 4 | 未同条件复测不用 Mock 或组件测试替代验收 | 测试与运维 + 各责任域 | 复测日志、`P0-BG`／`P0-LOCAL` 独立证据 | `GATE_PENDING` |
-| CPDB-G5 | 归档 `dashu-control-plane-db` 迁移计划 5 | 未取得放行证据不放行、不以反向脚本当数据恢复 | 发布人 + 运维 | 《大树全产品测试验收清单》适用 Case 与上线门禁 | `GATE_PENDING` |
-| Q1 | 归档 `dashu-control-plane-db` Open Questions | 评审稿不并入统一入口、不执行门禁豁免 | 数据库负责人 | 目录口径裁决签认与布局检查记录 | `GATE_PENDING` |
-| Q2 | 归档 `dashu-control-plane-db` Open Questions | 不新增控制面会话库或自签身份 | Identity + 控制面 | Web 会话与 CSRF 归属联签及安全评审 | `GATE_PENDING` |
-| Q3 | 归档 `dashu-control-plane-db` Open Questions | 不改 13 库计数与 12 部署单元 | 各服务责任人 | 送审归属签认顺序与目录计数复验 | `GATE_PENDING` |
-| Q4 | 归档 `dashu-control-plane-db` Open Questions | 建议值不写成冻结基线 | 权威域 + 控制面协议 | 幂等保留期、预览有效期与 SLA 实测签认值 | `GATE_PENDING` |
-| Q5 | 归档 `dashu-control-plane-db` Open Questions | 未评审前不建表、不把编排状态放 BFF | 控制面 + 任务中心 | 最小编排状态域评审与归属裁决 | `GATE_PENDING` |
-| Q6 | 归档 `dashu-control-plane-db` Open Questions | 不启用、不回填、不改候选状态 | 企业集成 + 数据库负责人 | 延期库与候选补评审记录 | `GATE_PENDING` |
+| CPDB-G1 | 归档 `dashu-control-panel-db` 设计 D1／迁移计划 1 | 未签认前不冻结零业务库结论与归属映射 | 控制面 + 数据库负责人 + 各领域责任人 | 责任域联签、四制品严格校验、布局与注释覆盖 | `GATE_PENDING` |
+| CPDB-G2 | 归档 `dashu-control-panel-db` 迁移计划 2 | 空库未初始化前不回填、不重授角色 | DBA + 各领域责任人 | DBA 执行记录、授权白名单、CI 空库与角色隔离验证 | `GATE_PENDING` |
+| CPDB-G3 | 归档 `dashu-control-panel-db` 迁移计划 3 | 权威域未公布值前不冻结适配器与事件信封 | 各权威域 + 控制面协议 | 权威域公布值与控制面协议核对结果 | `GATE_PENDING` |
+| CPDB-G4 | 归档 `dashu-control-panel-db` 迁移计划 4 | 未同条件复测不用 Mock 或组件测试替代验收 | 测试与运维 + 各责任域 | 复测日志、`P0-BG`／`P0-LOCAL` 独立证据 | `GATE_PENDING` |
+| CPDB-G5 | 归档 `dashu-control-panel-db` 迁移计划 5 | 未取得放行证据不放行、不以反向脚本当数据恢复 | 发布人 + 运维 | 《大树全产品测试验收清单》适用 Case 与上线门禁 | `GATE_PENDING` |
+| Q1 | 归档 `dashu-control-panel-db` Open Questions | 评审稿不并入统一入口、不执行门禁豁免 | 数据库负责人 | 目录口径裁决签认与布局检查记录 | `GATE_PENDING` |
+| Q2 | 归档 `dashu-control-panel-db` Open Questions | 不新增控制面会话库或自签身份 | Identity + 控制面 | Web 会话与 CSRF 归属联签及安全评审 | `GATE_PENDING` |
+| Q3 | 归档 `dashu-control-panel-db` Open Questions | 不改 13 库计数与 12 部署单元 | 各服务责任人 | 送审归属签认顺序与目录计数复验 | `GATE_PENDING` |
+| Q4 | 归档 `dashu-control-panel-db` Open Questions | 建议值不写成冻结基线 | 权威域 + 控制面协议 | 幂等保留期、预览有效期与 SLA 实测签认值 | `GATE_PENDING` |
+| Q5 | 归档 `dashu-control-panel-db` Open Questions | 未评审前不建表、不把编排状态放 BFF | 控制面 + 任务中心 | 最小编排状态域评审与归属裁决 | `GATE_PENDING` |
+| Q6 | 归档 `dashu-control-panel-db` Open Questions | 不启用、不回填、不改候选状态 | 企业集成 + 数据库负责人 | 延期库与候选补评审记录 | `GATE_PENDING` |
 | M0 | 总体 V3.5 §2.5／§14.2；Web 管理台详细设计 §6 | 不开放候选管理准入与自签会话 | Web 管理端 + Identity + 控制面协议 | 联合签审、准入与空壳负向验收证据 | `GATE_PENDING` |
 | M1 | 总体 V3.5 §14.2；Web 管理台详细设计 §6 | 首批范围不等于接口签审或上线放行 | Web 管理端 + 审批与发布域 | 首批闭环验收与对象授权反例证据 | `GATE_PENDING` |
 | M2 | 总体 V3.5 §14.2；Web 管理台详细设计 §6 | 未就绪模块保持关闭、不挤占桌面或后台验收 | Web 管理端 + 各权威域 | 分批门禁验收与受权只读观测证据 | `GATE_PENDING` |
@@ -155,10 +155,10 @@
 
 ## 交付证据台账（8.4）
 
-- 变更 ID：`dashu-control-plane-dev`；制品 4/4（`proposal.md`、`design.md`、`tasks.md` 与 6 个能力增量规格）。
+- 变更 ID：`dashu-control-panel-dev`；制品 4/4（`proposal.md`、`design.md`、`tasks.md` 与 6 个能力增量规格）。
 - 规格链接：[CPA](specs/control-plane-auth-context/spec.md)、[CPC](specs/control-plane-contract-api/spec.md)、[CPO](specs/control-plane-command-orchestration/spec.md)、[CPR](specs/control-plane-read-projection/spec.md)、[CPD](specs/control-plane-downstream-adapters/spec.md)、[CPH](specs/control-plane-host-assembly/spec.md)。
 - 目录口径：103 路径／121 操作／9 分组、115 项私有入口／5 项多域归属／12 核心部署单元、97 项 `TARGET_DOWNSTREAM_GAP` 与 24 项 `TARGET_ADAPTER_VERIFICATION`；D11 六类冲突登记表与 33 条 `GATE_PENDING` 门禁台账见上文。
-- A 级静态证据：`openspec validate dashu-control-plane-dev --strict`、`openspec status --change dashu-control-plane-dev`（4/4 制品）、`generate_control_protocol.py --check --check-published --check-handoff`（发布协议清单一致、交接覆盖 24 项）、`generate_target_runtime.py --check`（121 操作与 115/5 归属表）、`scripts/check_go_quality.py`（0 违规）、`gofmt`、`go build ./...`、`go test ./... -count=1`、`go vet ./...`、`go test -race ./... -count=1`、121 项路由清点、错误码状态等式与分层断言均通过；正式契约文件 0 改写。
+- A 级静态证据：`openspec validate dashu-control-panel-dev --strict`、`openspec status --change dashu-control-panel-dev`（4/4 制品）、`generate_control_protocol.py --check --check-published --check-handoff`（发布协议清单一致、交接覆盖 24 项）、`generate_target_runtime.py --check`（121 操作与 115/5 归属表）、`scripts/check_go_quality.py`（0 违规）、`gofmt`、`go build ./...`、`go test ./... -count=1`、`go vet ./...`、`go test -race ./... -count=1`、121 项路由清点、错误码状态等式与分层断言均通过；正式契约文件 0 改写。
 - B 级隔离证据：可重入隔离联调入口连续两次执行行为链，覆盖读侧分页、事件续读、写命令受理与原键恢复、候选路径 `404001`、权限权威 `503002`、依赖 `503003`、Web／Bearer 分支错配、v1 路径 `404001`、请求号与公共头、撤权复测及收尾；合成数据只登记为隔离证据。
 - C 级证据未取得；不勾选受阻的适用 Case，不以静态校验、隔离测试或严格校验替代责任域联签、真实链路验收矩阵与上线门禁证据。
 - 8.5 精确阻塞登记：缺外部授权签认引用、真实 Identity 与领域依赖基址、获批测试额度引用、`go1.24.0` 同条件工具链复测与权威环境准入；本轮 `go version` 为 `go1.27.5`，6 项 `CONTROL_*` 条件引用均未设置，且未执行权威环境真实联调。条件具备前不执行跨域直写业务表准备数据、不提级 J1–J4／D1–D5／`GATE_PENDING` 台账、不宣称生产放行；C 级证据阻塞由 `TestAuthoritativeConditionsBlockCEvidence` 逐项复验。

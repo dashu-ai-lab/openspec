@@ -39,7 +39,7 @@
 按方案 §3 `:37` 与规范 §4：两张 `*_operation` 在本域事务内原子写状态、规范化请求摘要、稳定回执与最小审计意图，外部调用（资源中心、Identity、任务中心、审批、Git、成果、审计）在事务外，已知未决不得清除、每次重放与读取重新验权；同键同参恢复原回执、同键异参 `409002`、提交未知按原键查证不换键；建档/分派、归档/新受理、绑定/换版、解绑/撤权按当前修订与强条件写串行裁决，旧版本／旧轮次／旧执行代次回执只留历史。**取舍／备选：** 给未决命令加 TTL 自动清理会把提交未知推断为未执行；把两域与外部权威写入放进同一事务构成跨领域事务，故都不选。
 
 ### D9 带码错误包、公共线规与脱敏
-按[05 错误码规范](<../../../dashu-document/02-约束规范/05 - 平台统一错误码规范 V1.2.md>) 与项目既有惯例（`dashu-artifact`／`dashu-knowledge`／`dashu-control-plane`／`dashu-metering` 均有 `internal/platform/specconst` 的 `Fault`／`CodedError`）补齐本仓同名同职责包，使各层 `error` 自带已登记六位码、可安全展示描述与 `Unwrap()` 原因链，传输层只做取码与映射；异常返回 MUST 同时带错误码与错误描述，同步错误满足 `floor(code/1000)==HTTP`。各仓为独立 Go module，`internal` 不可跨 module import，不引入其他服务的 `specconst`、不另造错误框架。**取舍／备选：** 让传输层从文案猜码或保留散落码字面量便于起步但无法跨层恢复；另建 `errcode`／`apierror` 会与四个既有仓库惯例割裂，故都不选。
+按[05 错误码规范](<../../../dashu-document/02-约束规范/05 - 平台统一错误码规范 V1.2.md>) 与项目既有惯例（`dashu-artifact`／`dashu-knowledge`／`dashu-control-panel`／`dashu-metering` 均有 `internal/platform/specconst` 的 `Fault`／`CodedError`）补齐本仓同名同职责包，使各层 `error` 自带已登记六位码、可安全展示描述与 `Unwrap()` 原因链，传输层只做取码与映射；异常返回 MUST 同时带错误码与错误描述，同步错误满足 `floor(code/1000)==HTTP`。各仓为独立 Go module，`internal` 不可跨 module import，不引入其他服务的 `specconst`、不另造错误框架。**取舍／备选：** 让传输层从文案猜码或保留散落码字面量便于起步但无法跨层恢复；另建 `errcode`／`apierror` 会与四个既有仓库惯例割裂，故都不选。
 
 ### D10 六类冲突登记
 

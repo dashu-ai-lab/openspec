@@ -37,7 +37,7 @@
 
 | 子区 | 内容 | 数量 | 登记归属 | 归位条件 |
 |---|---|---|---|---|
-| `_review/link-candidates/` | `approval/approval_service.sql`、`audit/audit_service.sql`、`authorization/` 3 份，指向 `access/dashu-control-plane/schema/v4` | 5 份链接 | `CANDIDATES` 中 `iam`／`review`／`audit` 三组 | 保持符号链接与相对路径校验，历史 V4 副本只作评审/迁移证据，不作为目标归属依据 |
+| `_review/link-candidates/` | `approval/approval_service.sql`、`audit/audit_service.sql`、`authorization/` 3 份，指向 `access/dashu-control-panel/schema/v4` | 5 份链接 | `CANDIDATES` 中 `iam`／`review`／`audit` 三组 | 保持符号链接与相对路径校验，历史 V4 副本只作评审/迁移证据，不作为目标归属依据 |
 | `_review/standalone/` | `artifact`、`scheduler`、`evaluation`、`context`、`project`、`rd` 六份 `schema.sql` | 6 份本地候选 | `LOCAL_CANDIDATES`，各声明独立 Schema | `Q6` 签认后才可讨论是否升为正式基线；当前禁止默认安装 |
 | `_review/increments/` | `task-runtime/task_continuation_outbox.sql`、`workflow-definition/design_space.sql`、`resource-catalog/owners.sql`、`resource-release/activation.sql`、`gateway-dispatch/invocation_gate.sql` | 5 份本地候选 | `LOCAL_CANDIDATES`，挂已有 13 库基线 | 目录名改为其目标逻辑库名并在子区内显式标为增量；不进入 `extra` 未登记集合 |
 

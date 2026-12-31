@@ -11,7 +11,7 @@
 ## 2. 现行口径同步
 
 - [x] 2.1 按 `AID-02`／`AID-03` 同步总体方案 3 处、成果方案 2 处、成果 API 分册 1 处、领域 API 公共约定 2 处与归档索引 `:38`／`:60` 两行；以现行材料旧标识残留 0、归档索引 `:63` 历史证据保留验证。
-- [x] 2.2 按 `AID-03` 同步[控制面目标机器稿](<../../../dashu-control-plane/openapi.control-v2-target.yaml>) 8 处、[交接机器稿](<../../../dashu-control-plane/openapi.control-v2-handoff-review.yaml>) 6 处与[生成脚本](<../../../dashu-control-plane/generate_control_protocol.py>) 6 处；`x-target-*` 字段名、方法、路径、字段、Schema、错误码与操作计数不变，以 YAML 可解析与路径计数 103／23 验证。
+- [x] 2.2 按 `AID-03` 同步[控制面目标机器稿](<../../../dashu-control-panel/openapi.control-v2-target.yaml>) 8 处、[交接机器稿](<../../../dashu-control-panel/openapi.control-v2-handoff-review.yaml>) 6 处与[生成脚本](<../../../dashu-control-panel/generate_control_protocol.py>) 6 处；`x-target-*` 字段名、方法、路径、字段、Schema、错误码与操作计数不变，以 YAML 可解析与路径计数 103／23 验证。
 - [x] 2.3 按 `AID-03` 把成果方案 §2.1「不改变既有模块标识」改写为「按 2026-12-29 命名统一裁决取 `dashu-artifact`；原标识只在归档四件套与历史复测记录作历史证据保留」，并注明 Go module／进程／`cmd/` 属工程内部命名；以新旧口径可判定且未波及归档材料验证。
 
 ## 3. 目录、变更与能力名

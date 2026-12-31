@@ -33,7 +33,7 @@
 - **THEN** `DG-G1` 默认阻断：保持现有位置与历史证据，只登记送审口径与承接责任域；签认后再进入 DG-G2，不以静态核对或脚本计数替代签认
 
 #### Scenario: 历史副本被当成目标归属
-- **WHEN** 用 `governance/dashu-governance/schema/007_task_tariffs.sql`、`access/dashu-control-plane/archive/schema-v4` 或已归档的拆分迁移方案判定费率/资源库的目标服务
+- **WHEN** 用 `governance/dashu-governance/schema/007_task_tariffs.sql`、`access/dashu-control-panel/archive/schema-v4` 或已归档的拆分迁移方案判定费率/资源库的目标服务
 - **THEN** 按归档索引「Governance 保留为迁移证据」标注为历史证据，目标归属以现行方案、`SERVICES` 依据列与责任域签认结果为准；不改 Schema 名、不复活延期集成库
 
 ### Requirement: DSL-04 登记脚本与链接的最小变更集

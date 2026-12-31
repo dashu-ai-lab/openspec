@@ -6,7 +6,7 @@
 
 关键现状：总体方案 §2 的 12 个核心部署单元中，第 12 行原为 `统一成果服务 dashu-artifact-service`，其余 11 个均为 `dashu-<领域>`；§2.0.1 主分册表与 §11.1 域名表沿用同一标识。全仓静态清点 `dashu-artifact-service` 共 63 行／20 个文件：现行材料 12 类、归档与历史证据 8 类。历史来源可追溯：成果方案 §2.1 原写「建议仓库 `dashu-ai-services/execution/dashu-artifact-service`（本机分组目录，不改变既有模块标识）」、§2.2 目录树同形；[归档变更 `implement-unified-artifact-service`](<../2026-12-28-implement-unified-artifact-service/design.md>) 的能力名 `unified-artifact-service`、机器稿 `artifact-service.openapi.draft.yaml`、Go module `dashu-ai/artifact-service`、进程 `artifact-service` 与 `cmd/artifact-service/` 形成一致的历史链条。因此该后缀是沿用既有模块标识，不是拼写偏差。
 
-2026-12-29 用户裁决「统一为 `dashu-artifact`」。当前成果服务尚未落地为可运行工程：成果仓只有 `database/artifact/schema.sql` 评审稿（无 `go.mod`、`cmd/`、`internal/` 或线规机器稿），活跃变更 `2026-12-29-dashu-artifact-service-db` 为 doc-only 设计裁决，此时收敛标识的改动面最小。控制面[目标机器稿](<../../../dashu-control-plane/openapi.control-v2-target.yaml>) 8 处与[交接机器稿](<../../../dashu-control-plane/openapi.control-v2-handoff-review.yaml>) 6 处的 `x-target-domain-service`／`x-target-deployment-unit`／`x-target-domain-owners`／`x-target-deployment-units` 是目标归属登记，不是已接线服务；[生成脚本](<../../../dashu-control-plane/generate_control_protocol.py>) 的领域→部署单元映射与 `op()` owner 值同形。按 OpenSpec 约束 §1，工程标识属正式部署口径，须以独立变更登记差异，不以代码或目录现状反推规范。
+2026-12-29 用户裁决「统一为 `dashu-artifact`」。当前成果服务尚未落地为可运行工程：成果仓只有 `database/artifact/schema.sql` 评审稿（无 `go.mod`、`cmd/`、`internal/` 或线规机器稿），活跃变更 `2026-12-29-dashu-artifact-service-db` 为 doc-only 设计裁决，此时收敛标识的改动面最小。控制面[目标机器稿](<../../../dashu-control-panel/openapi.control-v2-target.yaml>) 8 处与[交接机器稿](<../../../dashu-control-panel/openapi.control-v2-handoff-review.yaml>) 6 处的 `x-target-domain-service`／`x-target-deployment-unit`／`x-target-domain-owners`／`x-target-deployment-units` 是目标归属登记，不是已接线服务；[生成脚本](<../../../dashu-control-panel/generate_control_protocol.py>) 的领域→部署单元映射与 `op()` owner 值同形。按 OpenSpec 约束 §1，工程标识属正式部署口径，须以独立变更登记差异，不以代码或目录现状反推规范。
 
 ## Goals / Non-Goals
 
@@ -53,9 +53,9 @@
 | API 分册 | [成果 API 分册](<../../../../dashu-document/03-接口协议/02-服务 API 分册/大树统一成果服务 API 接口详细设计-正式版-V1.0.md>) 文首物理部署归属 | 1 |
 | 公共约定 | [领域服务 API 公共约定](<../../../../dashu-document/03-接口协议/02-服务 API 分册/大树领域服务 API 公共约定-正式版-V1.0.md>) 宿主表与模块入口表 | 2 |
 | 归档索引 | [归档索引](<../../../../dashu-document/归档索引.md>) `:38` 表、`:60` 现行登记条目 | 2 |
-| 控制面目标机器稿 | [openapi.control-v2-target.yaml](<../../../dashu-control-plane/openapi.control-v2-target.yaml>) | 8 |
-| 控制面交接机器稿 | [openapi.control-v2-handoff-review.yaml](<../../../dashu-control-plane/openapi.control-v2-handoff-review.yaml>) | 6 |
-| 生成脚本 | [generate_control_protocol.py](<../../../dashu-control-plane/generate_control_protocol.py>) `op()` owner 值与映射表 | 6 |
+| 控制面目标机器稿 | [openapi.control-v2-target.yaml](<../../../dashu-control-panel/openapi.control-v2-target.yaml>) | 8 |
+| 控制面交接机器稿 | [openapi.control-v2-handoff-review.yaml](<../../../dashu-control-panel/openapi.control-v2-handoff-review.yaml>) | 6 |
+| 生成脚本 | [generate_control_protocol.py](<../../../dashu-control-panel/generate_control_protocol.py>) `op()` owner 值与映射表 | 6 |
 | 成果库 SQL | `dashu-artifact/database/artifact/schema.sql` 头部依据行 | 1 |
 | 成果仓目录 | `dashu-artifact-service/` → `dashu-artifact/` | — |
 | 活跃变更 | `2026-12-29-dashu-artifact-service-db/` → `2026-12-29-dashu-artifact-db/`，四制品合计 | 24 |
@@ -116,7 +116,7 @@
 - **机器稿结构：** 两份控制面 YAML 可按 `yaml.safe_load` 解析，`openapi.control-v2-target.yaml` 103 条路径、`openapi.control-v2-handoff-review.yaml` 23 条路径；新标识出现 8／6 处，旧标识 0 处，字段名与操作计数未变。
 - **变更校验：** `openspec status --change 2026-12-29-dashu-artifact-db` 与 `--change 2026-12-29-dashu-directory-delivery-db` 均 4/4 制品齐全；`openspec validate 2026-12-29-dashu-artifact-db --strict` 返回 `has issues`、退出码 1，2 条 WARNING（`ASDB-01`／`ASDB-03` 需求文本 >500 字符）；`directory-delivery-db` 1 条 WARNING（`DDDB-01`）。以上为既有长需求文本告警，按 D6 如实登记为**严格校验未通过**，不借改名销项。
 - **本变更校验：** `openspec validate 2026-12-29-unify-artifact-identifier --strict` 输出 `is valid`、退出码 0；`openspec status --change` 为 4/4 制品齐全。这只是材料完整性证据。
-- **工具阻塞：** `python3 dashu-control-plane/generate_control_protocol.py --check` 在本环境报 `SyntaxError: Non-UTF-8 code starting with '\xe8' ... on line 857, but no encoding declared`（`-X utf8`／`PYTHONUTF8=1` 亦同），未执行生成一致性复核；已按 D6 改以静态核对并交 `AID-Q3`。
+- **工具阻塞：** `python3 dashu-control-panel/generate_control_protocol.py --check` 在本环境报 `SyntaxError: Non-UTF-8 code starting with '\xe8' ... on line 857, but no encoding declared`（`-X utf8`／`PYTHONUTF8=1` 亦同），未执行生成一致性复核；已按 D6 改以静态核对并交 `AID-Q3`。
 - **阶段边界：** 以上只作命名同步与材料完整性证据，不构成正式空库初始化、角色授权、同条件复测、真实联验或 `AID-G1` 销项；`AID-Q1`–`AID-Q3`、`AID-G1`–`AID-G3` 仍为待决／`GATE_PENDING`，不勾选 `P0-*`／`REL-*`／`BG-*` Case，归档不关闭门禁。
 
 ## 归档记录（2026-12-29）

@@ -94,7 +94,7 @@
 | `metering-persistence-alignment` | 无独立路由；为前四组提供两库事务、锁价、账本与回执不变量 |
 | `metering-host-assembly` | 18 项路由注册、受众／动作分发、公共 HTTP 语义、候选开关与质量门禁 |
 
-8 项公开映射保留在 `dashu-control-plane/openapi.control-v2-target.yaml` 并由 `check_metering_contracts.py` 的 `signature()` 与 6 个共享 Schema 逐字对照；本变更不改控制面代码。
+8 项公开映射保留在 `dashu-control-panel/openapi.control-v2-target.yaml` 并由 `check_metering_contracts.py` 的 `signature()` 与 6 个共享 Schema 逐字对照；本变更不改控制面代码。
 
 ## Risks / Trade-offs
 

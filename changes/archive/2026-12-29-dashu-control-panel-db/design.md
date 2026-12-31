@@ -34,7 +34,7 @@
 
 ### D2 控制面零业务库裁决与不建表清单
 
-`dashu-control-plane` 无自有逻辑库、无空库初始化入口、无 `database/` 目录与同名 SQL；`migrations/` 空壳只作历史遗留登记。控制面不建业务表、全局幂等表、全局事件收件箱、只读投影、审批/任务/额度镜像、编排状态域或缓存权威；确无复用的持久执行能力时，按总体 §11「只有明确没有可复用的持久执行能力时，再单独设计最小编排状态域」另立变更评审，不由本变更预建。持久操作、回执、租约、审批、权限、额度与审计分别归任务中心、资源/发布、权限、审批、计量与审计域；控制面实时调用权威 API 聚合，依赖不可用按正式依赖错误（如 `503/503002`）返回，不伪造空列表。**取舍／备选：** 备选「为每个长操作在 BFF 存一份受理表以简化重试」违反[控制面协议 §1](<../../../../03-接口协议/01-平台权威契约/大树控制面 API 协议-正式版-V1.0.10.md>)「不可在控制面内存承诺生产幂等」及 [`control-panel-api-contract`](<../../../specs/control-panel-api-contract/spec.md>) 的「不得持久化领域事实」，并引入第二主数据源，故不选；备选「按接入端拆一个桌面缓存库」违反总体 §11.1 环境隔离与[桌面设计 V1.2](<../../../../01-技术方案/大树桌面客户端详细设计-正式版-V1.2.md>) 的缓存不当权威口径，故不选。
+`dashu-control-panel` 无自有逻辑库、无空库初始化入口、无 `database/` 目录与同名 SQL；`migrations/` 空壳只作历史遗留登记。控制面不建业务表、全局幂等表、全局事件收件箱、只读投影、审批/任务/额度镜像、编排状态域或缓存权威；确无复用的持久执行能力时，按总体 §11「只有明确没有可复用的持久执行能力时，再单独设计最小编排状态域」另立变更评审，不由本变更预建。持久操作、回执、租约、审批、权限、额度与审计分别归任务中心、资源/发布、权限、审批、计量与审计域；控制面实时调用权威 API 聚合，依赖不可用按正式依赖错误（如 `503/503002`）返回，不伪造空列表。**取舍／备选：** 备选「为每个长操作在 BFF 存一份受理表以简化重试」违反[控制面协议 §1](<../../../../03-接口协议/01-平台权威契约/大树控制面 API 协议-正式版-V1.0.10.md>)「不可在控制面内存承诺生产幂等」及 [`control-panel-api-contract`](<../../../specs/control-panel-api-contract/spec.md>) 的「不得持久化领域事实」，并引入第二主数据源，故不选；备选「按接入端拆一个桌面缓存库」违反总体 §11.1 环境隔离与[桌面设计 V1.2](<../../../../01-技术方案/大树桌面客户端详细设计-正式版-V1.2.md>) 的缓存不当权威口径，故不选。
 
 ### D3 库归属与持久化责任映射
 
@@ -42,7 +42,7 @@
 
 | 工程标识 | 逻辑库（Schema） | 权威数据（总体 §11 口径） | 控制面行为 | 归属状态 |
 |---|---|---|---|---|
-| `dashu-control-plane` | 无 | 无自有业务权威 | 实时聚合与编排，只保留稳定引用／不可变版本／证据摘要 | 零业务库（强制） |
+| `dashu-control-panel` | 无 | 无自有业务权威 | 实时聚合与编排，只保留稳定引用／不可变版本／证据摘要 | 零业务库（强制） |
 | `dashu-identity` | `identity`（`identity_auth`）、`directory-delivery`（`directory_delivery`） | 租户准入、员工键、会话、凭证代次、撤权、目录投递检查点 | 调用身份 API 核验受众，不读身份库 | `identity` 现行明确；`directory-delivery` 送审 Q3 |
 | `dashu-task` | `task-runtime`（`task_runtime`）、`material-authority`（`task_material`） | 根任务、受理与回执、租约、材料授权 | 提交/查询/取消经任务中心，不复制任务状态 | 现行明确 |
 | `dashu-resource` | `resource-catalog`（`cp_catalog`）、`resource-release`（`cp_delivery`） | 资源登记、封存治理版本、依赖、发布操作与目标回执 | 聚合登记、预览、发布与对账，不存资产原文 | 现行明确；`cp_` 仅历史术语 |
@@ -112,7 +112,7 @@
 
 ## 校验与工具边界
 
-按[OpenSpec 约束 V1.0](<../../../../02-约束规范/07 - OpenSpec 规范驱动开发约束 V1.0.md>) §2，在 `dashu-document/` 下执行 `openspec validate dashu-control-plane-db --strict` 与 `openspec status --change dashu-control-plane-db`（必要时 `openspec instructions <artifact> --change dashu-control-plane-db --json`）；`python3 database/check_layout.py` 只用于确认本轮未改动数据库布局，不以手工目录或口头确认代替校验。严格校验只证明材料完整，不等于设计冻结、责任域联签、契约冻结、真实联验或生产放行。
+按[OpenSpec 约束 V1.0](<../../../../02-约束规范/07 - OpenSpec 规范驱动开发约束 V1.0.md>) §2，在 `dashu-document/` 下执行 `openspec validate dashu-control-panel-db --strict` 与 `openspec status --change dashu-control-panel-db`（必要时 `openspec instructions <artifact> --change dashu-control-panel-db --json`）；`python3 database/check_layout.py` 只用于确认本轮未改动数据库布局，不以手工目录或口头确认代替校验。严格校验只证明材料完整，不等于设计冻结、责任域联签、契约冻结、真实联验或生产放行。
 
 ## Open Questions
 
@@ -147,24 +147,24 @@
 
 ## 实施核验记录（2026-12-29，doc-only 设计侧）
 
-按 `/opsx:apply dashu-control-plane-db` 执行 `tasks.md` 的 20 项静态核验，未编写业务代码、DDL 或迁移，未改动方案、协议、部署配置与既有 `database/` 布局。
+按 `/opsx:apply dashu-control-panel-db` 执行 `tasks.md` 的 20 项静态核验，未编写业务代码、DDL 或迁移，未改动方案、协议、部署配置与既有 `database/` 布局。
 
 | 任务组 | 核对证据 | 结果 |
 |---|---|---|
 | 1.1–1.3 | 总体 §11.1 域名表 12 行核心部署单元；[两级布局归属映射](<../2026-12-28-database-service-layout/design.md#归属映射设计裁决送审口径不是签认>) 13 行、7 个工程标识；总体 §11（`1652`）、控制面专项 §9（`2622`/`2644`/`2667`）、[数据库设计规范 V1.1](<../../../../02-约束规范/02 - 数据库设计规范 V1.1（评审稿）.md>) §1（`10`–`15`）、§5（`41`–`44`）、协议 §1（`70`/`74`）与 `503002` 错误码表（`1886`）、[`control-panel-api-contract`](<../../../specs/control-panel-api-contract/spec.md>) CP-01–CP-04；[归档索引](<../../../../归档索引.md>) §46–§49 候选与门禁状态 | 零业务库、统一入口、设计分工、字段行上注释、幂等键域与依赖错误语义逐条一致；不以代码反推规范 |
-| 1.4 | `dashu-control-plane/` 无 `database/`，`migrations/` 为空壳，`go.mod` 仅 `go 1.24.0` 且无外部依赖；Go 源码中 `postgres`/`repository` 命中仅为 `architecture_test.go` 的禁止性断言、测试跳过注释与 `targetdemo` 的 Git 仓库演示概念，无 `database/sql` 导入或 DSN 配置；`go test ./internal/bootstrap -run 'TestControlAPIHasNoDatabaseDependency\|TestLayerDependencies' -count=1` → `ok control-plane-api/internal/bootstrap` | 架构红线保持，未改代码或配置 |
+| 1.4 | `dashu-control-panel/` 无 `database/`，`migrations/` 为空壳，`go.mod` 仅 `go 1.24.0` 且无外部依赖；Go 源码中 `postgres`/`repository` 命中仅为 `architecture_test.go` 的禁止性断言、测试跳过注释与 `targetdemo` 的 Git 仓库演示概念，无 `database/sql` 导入或 DSN 配置；`go test ./internal/bootstrap -run 'TestControlAPIHasNoDatabaseDependency\|TestLayerDependencies' -count=1` → `ok control-plane-api/internal/bootstrap` | 架构红线保持，未改代码或配置 |
 | 2.1–2.4 | [D2](<#d2-控制面零业务库裁决与不建表清单>)/[D3](<#d3-库归属与持久化责任映射>) 与[不建表清单](<#不建表清单与候选状态>) 5 行裁决；逐行比对归档归属映射的 13 个逻辑库名与 13 个 Schema 名，全部一致，7 个工程标识一致；`task-tariff`（送审 Q1）、`directory-delivery`（送审 Q3）、网关扩展 2 库（送审 Q3，不计 12 部署单元）状态保留 | 控制面不在归属表内，跨域只保留稳定引用，未新增服务或逻辑库 |
 | 3.1–3.4 | [D4](<#d4-目录与-sql-命名契约两类路径的分工>)/[D5](<#d5-字段级中文注释契约>)；先例 `dashu-identity/database/identity_auth/identity_auth.sql` 目录名与文件名一致，含 16 张表、208 条中文「取值」行上注释；全工作区仅此一份代码目录 `database/<库名>/<库名>.sql` 评审稿；[方案问题与协议问题登记](<#方案问题与协议问题登记>) 5 行冲突含目录口径与 `extra` 未登记 SQL 风险 | 两类路径分工可判定，未静默改写规范或门禁脚本，未为控制面创建目录/SQL/DSN |
 | 4.1–4.4 | [D6](<#d6-事务幂等与事件归属>)/[D7](<#d7-精简敏感数据保留与恢复>)；增量规格 8 项 `CPDB-01`–`CPDB-08`、16 个场景且每个场景含 WHEN/GIVEN 与 THEN；[Open Questions](<#open-questions>) Q1–Q6 均有承接责任域与默认阻断；幂等保留窗口、预览有效期与留存建议值仍标「待签认／建议基线」 | 事务、幂等、事件与恢复责任归权威域，未把待决项写成冻结基线 |
 | 5.1–5.2 | [Migration Plan](<#migration-plan>) 5 段、[阶段边界与门禁移交](<#阶段边界与门禁移交>) 5 行 `CPDB-G1`–`CPDB-G5` 均 `GATE_PENDING`、[后续真实联验计划（未执行）](<#后续真实联验计划未执行>) 5 步；[04 代码组织与分层规范](<../../../../02-约束规范/04 - 代码组织与分层规范 V1.0（评审稿）.md>) §3.1 六步口径一致 | 计划与门禁只登记，未执行真实联验、未勾选 `P0-*`/`REL-*` Case |
-| 5.3–5.4 | `openspec validate dashu-control-plane-db --strict` → `Change 'dashu-control-plane-db' is valid`；`openspec status --change dashu-control-plane-db` → `4/4 artifacts complete`；四制品 82 个相对链接、本地/归档文档锚点全部可解析；`CPDB-01`–`CPDB-08` 在提案、规格、设计、任务中一致；`git status` 显示本变更目录外无本轮新增改动，`openspec/specs/` 未并入增量规格 | 只证明材料完整与交付边界 |
+| 5.3–5.4 | `openspec validate dashu-control-panel-db --strict` → `Change 'dashu-control-panel-db' is valid`；`openspec status --change dashu-control-panel-db` → `4/4 artifacts complete`；四制品 82 个相对链接、本地/归档文档锚点全部可解析；`CPDB-01`–`CPDB-08` 在提案、规格、设计、任务中一致；`git status` 显示本变更目录外无本轮新增改动，`openspec/specs/` 未并入增量规格 | 只证明材料完整与交付边界 |
 
 **工具边界与被阻断命令**：`dashu-ai-services/database/check_layout.py` 与统一入口 `schema.sql` 不在当前工作区，本轮未执行，相关门禁不解除。`GOTOOLCHAIN=go1.24.0 go test ./internal/bootstrap -run 'TestControlAPIHasNoDatabaseDependency|TestLayerDependencies' -count=1` 因工具链下载需写入工作区外目录被安全沙箱阻断，改用已安装 `go1.27.5` 执行同名架构红线测试通过；该结果只作设计侧静态证据，不是项目锁定工具链下的同条件复测。以上静态核验不等于责任域联签、结构冻结、契约冻结、空库同条件复测、真实联验或生产放行，`CPDB-G1`–`CPDB-G5` 与 `P0-BG`／`REL-05` 状态不变。
 
 ## 归档记录（2026-12-29）
 
-按[OpenSpec 约束 V1.0](<../../../../02-约束规范/07 - OpenSpec 规范驱动开发约束 V1.0.md>)以 `openspec archive dashu-control-plane-db --skip-specs -y` 归档为 doc-only 变更 `2026-12-29-dashu-control-plane-db`；归档输出 `Task status: ✓ Complete`、`Skipping spec updates (--skip-specs flag provided)`。归档前 `openspec validate dashu-control-plane-db --strict` 通过、4/4 制品齐全、20/20 任务完成（`openspec instructions apply` 为 `all_done`）；`openspec/specs/` 仍只有 `control-panel-api-contract` 与 `workflow-definition-api`。
+按[OpenSpec 约束 V1.0](<../../../../02-约束规范/07 - OpenSpec 规范驱动开发约束 V1.0.md>)以 `openspec archive dashu-control-panel-db --skip-specs -y` 归档为 doc-only 变更 `2026-12-29-dashu-control-panel-db`；归档输出 `Task status: ✓ Complete`、`Skipping spec updates (--skip-specs flag provided)`。归档前 `openspec validate dashu-control-panel-db --strict` 通过、4/4 制品齐全、20/20 任务完成（`openspec instructions apply` 为 `all_done`）；`openspec/specs/` 仍只有 `control-panel-api-contract` 与 `workflow-definition-api`。
 
-归档后已把本变更四件套的相对链接按 `openspec/changes/archive/2026-12-29-dashu-control-plane-db/` 层级迁移（根级文档 3 级上引改 4 级、归档相邻变更改同级引用、主规格改 3 级上引、增量规格改 6 级上引），复核 99 条链接与 23 个锚点全部可解析，同时在[归档索引](<../../../../归档索引.md>)登记本轮控制面库表设计裁决。
+归档后已把本变更四件套的相对链接按 `openspec/changes/archive/2026-12-29-dashu-control-panel-db/` 层级迁移（根级文档 3 级上引改 4 级、归档相邻变更改同级引用、主规格改 3 级上引、增量规格改 6 级上引），复核 99 条链接与 23 个锚点全部可解析，同时在[归档索引](<../../../../归档索引.md>)登记本轮控制面库表设计裁决。
 
 **归档 ≠ 解除 ≠ 启用。** 增量规格未合并进 `openspec/specs/`；[零业务库裁决](<#d2-控制面零业务库裁决与不建表清单>)、[13 库／7 工程标识归属映射](<#d3-库归属与持久化责任映射>)、[目录与 SQL 命名契约](<#d4-目录与-sql-命名契约两类路径的分工>)、[字段注释契约](<#d5-字段级中文注释契约>)、[五类冲突登记](<#方案问题与协议问题登记>)、[Q1–Q6 待决项](<#open-questions>)、[CPDB-G1–CPDB-G5](<#阶段边界与门禁移交>)五行 `GATE_PENDING` 与[后续真实联验计划（未执行）](<#后续真实联验计划未执行>)全部保留。控制面工程无 `database/`、空 `migrations/` 保持原状；13 个逻辑库目录、`check_layout.py`、`grants/`、部署配置、方案/台账现行口径、控制面公开 V1.0.10、12 部署单元与 `P0-BG`／`REL-05` 状态均未改动；`DG-G1`–`DG-G5`、`CG-G1`–`CG-G5`、`ID-G1` 不变，未勾选任何验收 Case，不宣称责任域签认、结构冻结、契约冻结、真实联验或生产放行。

@@ -11,7 +11,7 @@
 
 - [x] 2.1 按 KDB-02 与[提示词](prompt.md)第 1/3 条在[设计 D2](design.md#d2-知识访问零业务库与上下文最小持久域)写明知识访问无自有逻辑库/空库初始化入口/`database/` 目录，源原文、源 ACL 与 RAGFlow 索引不落库；以「无数据库配置启动」「为检索结果建表被拒绝」两类可判定场景对照验证。
 - [x] 2.2 按 KDB-02/KDB-04 在[设计 D4](design.md#d4-库归属与持久化责任映射)登记上下文最小持久域送审口径、`_review/standalone/context`／Schema `enterprise_context` 的 `LOCAL_CANDIDATES` 默认关闭状态与 6 行责任映射；以每行「依据 → 裁决 → 承接责任域」可追溯且候选默认关闭验证。
-- [x] 2.3 按 KDB-02/KDB-04 逐行核对[13 库归属映射](<../2026-12-28-database-service-layout/design.md#归属映射设计裁决送审口径不是签认>)与[控制面 D3 归属表](<../2026-12-29-dashu-control-plane-db/design.md#d3-库归属与持久化责任映射>)；以逐行核对且 `task-tariff`、`directory-delivery`、网关扩展 4 库保留送审状态、13／7 计数不变验证。
+- [x] 2.3 按 KDB-02/KDB-04 逐行核对[13 库归属映射](<../2026-12-28-database-service-layout/design.md#归属映射设计裁决送审口径不是签认>)与[控制面 D3 归属表](<../2026-12-29-dashu-control-panel-db/design.md#d3-库归属与持久化责任映射>)；以逐行核对且 `task-tariff`、`directory-delivery`、网关扩展 4 库保留送审状态、13／7 计数不变验证。
 - [x] 2.4 按 KDB-02/KDB-03 编写[不建表清单与候选状态](design.md#不建表清单与候选状态)，把 entry 主表、清单表、专用失效队列、派生缓存/索引、源 ACL 副本、第二套预算账本与 9 行候选状态逐项归因；以每行有正式方案条款且条件候选默认关闭验证。
 
 ## 3. 表清单、目录与字段注释契约

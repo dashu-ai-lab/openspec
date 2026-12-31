@@ -2,13 +2,13 @@
 
 ## Purpose
 
-规定 `dashu-control-plane` 公开 `/api/v2` 目标契约的正式目录、线规与候选隔离，使 103 条路径／121 个操作的报文、错误和路由行为可由目标 OpenAPI 与同源生成协议复验，且历史草案、评审稿增量与未冻结候选不被当作现行开发或放行基线。
+规定 `dashu-control-panel` 公开 `/api/v2` 目标契约的正式目录、线规与候选隔离，使 103 条路径／121 个操作的报文、错误和路由行为可由目标 OpenAPI 与同源生成协议复验，且历史草案、评审稿增量与未冻结候选不被当作现行开发或放行基线。
 
 ## ADDED Requirements
 
 ### Requirement: CPC-01 正式目录与目标契约一致性
 
-宿主 SHALL 以[控制面 API 协议 V1.0.10](<../../../../../dashu-document/03-接口协议/01-平台权威契约/大树控制面 API 协议-正式版-V1.0.10.md>) 与[目标 OpenAPI](<../../../../../dashu-control-plane/openapi.control-v2-target.yaml>) 为唯一目录基准，注册 103 条路径／121 个操作、9 个分组，其中 115 项单一领域入口、5 项多域归属与 1 项仅历史兼容的废弃操作不装配目标下游；字段级 Schema 以目标 OpenAPI 与[同源生成协议](<../../../../../dashu-control-plane/control-plane-api-protocol.md>) 为准，接口编号 MUST NOT 决定线规。
+宿主 SHALL 以[控制面 API 协议 V1.0.10](<../../../../../dashu-document/03-接口协议/01-平台权威契约/大树控制面 API 协议-正式版-V1.0.10.md>) 与[目标 OpenAPI](<../../../../../dashu-control-panel/openapi.control-v2-target.yaml>) 为唯一目录基准，注册 103 条路径／121 个操作、9 个分组，其中 115 项单一领域入口、5 项多域归属与 1 项仅历史兼容的废弃操作不装配目标下游；字段级 Schema 以目标 OpenAPI 与[同源生成协议](<../../../../../dashu-control-panel/control-plane-api-protocol.md>) 为准，接口编号 MUST NOT 决定线规。
 
 #### Scenario: 正式目录静态核对
 - **WHEN** 以 `generate_control_protocol.py --check --check-published --check-handoff` 与运行时目录元数据核对注册项

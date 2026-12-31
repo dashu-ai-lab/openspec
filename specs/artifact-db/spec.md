@@ -20,7 +20,7 @@
 
 ### Requirement: ASDB-02 独立库归属与送审状态
 
-`dashu-artifact` SHALL 是 `artifact` 库（独立 PostgreSQL 15+、建议库名 `dashu_artifact`、Schema `artifact`）的事实所有者，控制面零业务库；该库 MUST 有独立数据库、所有者、连接、最小权限运行角色与本地事务，MUST NOT 出现跨库外键、JOIN、共享写账号或分布式事务，域外只存稳定引用并由权威 API 在线校验。库归属按[DCG `_review/standalone/` 独立候选库](<../../../archive/2026-12-28-database-directory-governance/design.md#d2-评审区三分与归位规则>) 与 `Q3`／`Q6` 处理为「送审口径，不是责任域签认、不写成第 14 个已登记逻辑库」；12 核心部署单元与[13 库／7 工程标识归属表](<../../../archive/2026-12-29-dashu-control-plane-db/design.md#d3-库归属与持久化责任映射>) 计数 MUST NOT 改变。
+`dashu-artifact` SHALL 是 `artifact` 库（独立 PostgreSQL 15+、建议库名 `dashu_artifact`、Schema `artifact`）的事实所有者，控制面零业务库；该库 MUST 有独立数据库、所有者、连接、最小权限运行角色与本地事务，MUST NOT 出现跨库外键、JOIN、共享写账号或分布式事务，域外只存稳定引用并由权威 API 在线校验。库归属按[DCG `_review/standalone/` 独立候选库](<../../../archive/2026-12-28-database-directory-governance/design.md#d2-评审区三分与归位规则>) 与 `Q3`／`Q6` 处理为「送审口径，不是责任域签认、不写成第 14 个已登记逻辑库」；12 核心部署单元与[13 库／7 工程标识归属表](<../../../archive/2026-12-29-dashu-control-panel-db/design.md#d3-库归属与持久化责任映射>) 计数 MUST NOT 改变。
 
 #### Scenario: 送审候选被写成第 14 个已登记逻辑库
 - **WHEN** `Q3`／`Q6` 归属未签认，或有人据方案 §7.1 建议库名、§2.2 历史入口主张把 `artifact` 追加进 `SERVICES` 13 行、改挂控制面或新增独立部署单元
