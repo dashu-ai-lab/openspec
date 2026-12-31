@@ -1,13 +1,13 @@
 # Tasks
 
-> 范围与门禁：按[提案](proposal.md)、[设计](design.md) 与 6 个能力增量规格实现 `dashu-task` 全宿主开发；每完成一组须运行该组对应 Go 测试与 `openspec validate dashu-task-dev --strict`。方案定行为、主分册与 8 份机器稿定线规、两库 `schema.sql` 定结构，代码只作适配；候选默认关闭、25 项权限动作不登记、11 组 `GATE_PENDING` 不提级；静态校验、隔离测试与严格校验不作责任域联签、真实联验或生产放行证据；未通过、未测试或阻塞的适用项不得勾选完成。
+> 范围与门禁：按[提案](proposal.md)、[设计](design.md) 与 6 个能力增量规格实现 `dashu-task` 全宿主开发；每完成一组须运行该组对应 Go 测试与 `openspec validate dashu-task-dev --strict`。方案定行为、主分册与 7 份仓内机器稿＋控制面交接稿共 8 个检查坐标定线规、两库 `schema.sql` 定结构，代码只作适配；候选默认关闭、25 项权限动作不登记、11 组 `GATE_PENDING` 不提级；静态校验、隔离测试与严格校验不作责任域联签、真实联验或生产放行证据；未通过、未测试或阻塞的适用项不得勾选完成。
 
 ## 1. 静态基线、冲突台账与可复验入口
 
-- [ ] 1.1 按 [TKHA-05](specs/task-host-assembly/spec.md) 与 D11 建立六类冲突台账（归属／方案命名与目录／协议／门禁／历史证据／版本状态），逐条写登记内容、默认阻断、责任域与所需证据，并把方案 §3.1 的 `dashu-ai-services/database/.../<库名>.sql`、02 §1 的 `<库名>.sql` 与 8 份机器稿文件名状态单列；验证 `docs/conflict-register.md` 可检索到 6 类条目且 `dashu-document` 正式方案、API 主分册、02 规范与 `openspec/specs/` 主规格无静默改写 diff。
+- [ ] 1.1 按 [TKHA-05](specs/task-host-assembly/spec.md) 与 D11 建立六类冲突台账（归属／方案命名与目录／协议／门禁／历史证据／版本状态），逐条写登记内容、默认阻断、责任域与所需证据，并把方案 §3.1 的 `dashu-ai-services/database/.../<库名>.sql`、02 §1 的 `<库名>.sql` 与 7 份仓内机器稿＋控制面交接稿的文件名状态单列，SQL 入口按状态清单四层分工用户裁决写为已定案而非待复核；验证 `docs/conflict-register.md` 可检索到 6 类条目且 `dashu-document` 正式方案、API 主分册、02 规范与 `openspec/specs/` 主规格无静默改写 diff。
 - [ ] 1.2 按 [TKHA-05](specs/task-host-assembly/spec.md)／[TKHA-06](specs/task-host-assembly/spec.md) 建立 `docs/gate-pending.md`，逐组登记 11 组 `GATE_PENDING`、25 项权限动作、`A10-D/V/F`、`C02-I/T/Q`、`W1`／`W3`、`REL-05`／`BG-M04` 与候选开关清单；验证默认关闭断言测试通过、无候选路由注册、无条目被提级。
 - [ ] 1.3 按 [TKHA-07](specs/task-host-assembly/spec.md)／[TKHA-08](specs/task-host-assembly/spec.md) 记录开发线基线：运行 `go test ./... -count=1`、`go vet ./...`、`go test -race ./...`、`gofmt -l` 与 `openspec validate dashu-task-dev --strict`，把输出、`go 1.24.0` 冻结工具链、53 个 Go 文件／15367 行／3 个包规模、跳过用例与缺失夹具写入 `docs/evidence-baseline.md` 和 `docs/fixture-blockers.md`；验证五项结果齐全、阻塞项单列，不以 `t.Skip` 当作通过。
-- [ ] 1.4 按 [TKHA-08](specs/task-host-assembly/spec.md) 与 D14 登记 `check_task_api.py` 的 `CONTROL`／`DOCS` 迁移前路径常量（`access/dashu-control-panel`、`dashu-ai-document/03-接口与协议`）造成的 `FileNotFoundError`，写明期望现行目录、74/74 目录对应与 11 组 `GATE_PENDING` 独立打印的复跑条件，并说明 `generate_schedule_contract.py --check` 只产出计划候选、不注册路由；验证 `docs/fixture-blockers.md` 有精确阻塞条目且无「74/74 已复跑」结论。
+- [ ] 1.4 按 [TKHA-08](specs/task-host-assembly/spec.md) 与 D14 把 `check_task_api.py` 的 `CONTROL`／`DOCS` 迁移前路径常量（`access/dashu-control-panel`、`dashu-ai-document/03-接口与协议`）按现行工作区布局修复，保持 `IDENTITY_INPUT_REVIEW` 契约登记值不变，并把 `execution` 根、`openspec/changes`、Identity 权威稿读取路径一并归位；复跑 `python3 check_task_api.py`、`--matrix` 与 `python3 generate_schedule_contract.py --check`，把 74/74 目录对应、0 静态差异、11 组 `GATE_PENDING`、25 项权限动作与「9 项计划候选不注册路由」写入 `docs/evidence-baseline.md`；验证输出按四级证据分级标注为目录自洽、`docs/fixture-blockers.md` 不含已消除的路径阻塞条目，且无门禁因静态通过被解除。
 - [ ] 1.5 按 [TKHA-04](specs/task-host-assembly/spec.md) 提供行宽 ≤120、函数 ≤80 行、简体中文有效注释 ≥30%、`gofmt`、具名常量、表驱动 `t.Run` 与禁用 `gomonkey` 的静态检查脚本；验证脚本在故意注入的反例上非零退出、在基线代码上通过，并把脚本输出记入 1.3 的证据台账。
 
 ## 2. 组合根、分层归位与测试夹具
@@ -20,7 +20,7 @@
 
 ## 3. 完整逐操作契约目录与公共线规
 
-- [ ] 3.1 按 [TKCA-01](specs/task-contract-api/spec.md) 与 D3 建立覆盖 74 项宿主操作、58 项基础档机器覆盖与 8 份 openapi 机器稿的 `(method, path, operationId, 契约状态, 候选开关)` 目录；验证原评审迁移、新私有候选、公开投影候选、兼容／延期评估与联合评审未冻结四类标注齐全，且 `P0_BG_TARGET_V1` 五项同路径同 `operationId` 不计作第二条注册。
+- [ ] 3.1 按 [TKCA-01](specs/task-contract-api/spec.md) 与 D3 建立覆盖 74 项宿主操作、58 项基础档机器覆盖与 7 份仓内机器稿＋控制面交接稿 8 个静态检查坐标的 `(method, path, operationId, 契约状态, 候选开关)` 目录；验证原评审迁移、新私有候选、公开投影候选、兼容／延期评估与联合评审未冻结四类标注齐全，且 `P0_BG_TARGET_V1` 五项同路径同 `operationId` 不计作第二条注册。
 - [ ] 3.2 按 [TKCA-02](specs/task-contract-api/spec.md) 与 D4 统一三字段信封、真实 HTTP 状态、已登记六位码与 `floor(code/1000)==HTTP`，集中实现每入口唯一 `X-Request-ID`、`Cache-Control: no-store`、401 的 `WWW-Authenticate`、405 的 `Allow` 与 201/202 的 `Location`；验证 `http.Error`、纯文本、自行编号与把 `202` 展示为执行完成四类反例被拒。
 - [ ] 3.3 按 [TKCA-03](specs/task-contract-api/spec.md) 与 D5 实现可信身份链的租户／环境／主体／泳道提取、宿主受众与领域动作同时核验、`CONFIRM`／`EXECUTE` 与 `DEBUG`／`RELEASE` 分域；验证自报身份、缺 `action` 旧报文、本机领取凭据用于 Worker 主动领取与 DEBUG 受众读 RELEASE 输入四类反例被拒且不补造字段。
 - [ ] 3.4 按 [TKCA-04](specs/task-contract-api/spec.md) 实现 `Idempotency-Key` 键域「租户＋环境＋稳定服务调用方＋操作＋原键」与规范化摘要、先验权、同键同参原回执、同键异参 `409002`、未知按原对象或原键查证；验证提交应答丢失重启、换键重放与领取结果未知三类用例，不换键重建、不盲重放写命令。

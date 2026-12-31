@@ -32,7 +32,7 @@
 
 ### Requirement: TKHA-03 两库唯一 SQL 入口与命名差异登记
 
-每个逻辑库 SHALL 以 `database/<库名>/schema.sql` 为唯一仓内基线入口，即 `database/task_runtime/schema.sql` 与 `database/task_material/schema.sql`；两库各自独立连接、最小角色与本地事务，MUST NOT 跨库外键、JOIN、共享写账号或分布式事务；方案 §3.1 的 `dashu-ai-services/database/<工程>/<逻辑库>/<库名>.sql` 属迁移前拓扑，只登记差异、不改正文、不建别名。
+每个逻辑库 SHALL 以 `database/<库名>/schema.sql` 为唯一仓内基线入口，即 `database/task_runtime/schema.sql` 与 `database/task_material/schema.sql`；两库各自独立连接、最小角色与本地事务，MUST NOT 跨库外键、JOIN、共享写账号或分布式事务；方案 §3.1 的 `dashu-ai-services/database/<工程>/<逻辑库>/<库名>.sql` 属迁移前拓扑，按状态清单四层分工用户裁决已定案，只登记差异、不改正文、不建别名。
 
 #### Scenario: 库目录盘点
 - **WHEN** 对 `dashu-task/database/` 下各逻辑库目录做命名检查
@@ -59,7 +59,7 @@
 宿主 SHALL 建立归属／方案命名与目录／协议／门禁／历史证据／版本状态六类冲突台账，逐条给出登记内容、默认阻断、责任域与所需证据；11 组门禁（A08-R、计划权限 8 项、A0 全域覆盖、C02 原窗口、A14 契约冻结、材料来源投影、额度预检、A14 权限 1 项、计量交接 11 项、Worker 目标档、工作流权限 5 项）MUST 保持 `GATE_PENDING`。
 
 #### Scenario: 差异被静默消除
-- **WHEN** 机器稿与主分册字段、路径或 8 份 openapi 机器稿的数量口径出现差异，或 C01–C03／A10／W1／W3 待联签项与代码不一致
+- **WHEN** 机器稿与主分册字段、路径或 7 份仓内机器稿＋控制面交接稿 8 个坐标的数量口径出现差异，或 C01–C03／A10／W1／W3 待联签项与代码不一致
 - **THEN** 按正式方案、API 主分册与约束规范正文为权威基准逐项登记，不以实现反推规范、不改写正式文档或 `openspec/specs/` 主规格
 
 #### Scenario: 门禁条目被提级
@@ -92,11 +92,11 @@
 
 ### Requirement: TKHA-08 开发线台账与可复验入口
 
-宿主 SHALL 建立 `docs/evidence-baseline.md`、`docs/fixture-blockers.md`、`docs/gate-pending.md`、`docs/conflict-register.md` 四件套，登记 `go 1.24.0` 冻结工具链、测试输出与跳过用例；`check_task_api.py` 与 `generate_schedule_contract.py` 的迁移前路径常量造成的静态校验不可用 MUST 精确登记为阻塞，不以手工目录或口头确认代替。
+宿主 SHALL 建立 `docs/evidence-baseline.md`、`docs/fixture-blockers.md`、`docs/gate-pending.md`、`docs/conflict-register.md` 四件套，登记 `go 1.24.0` 冻结工具链、测试输出与跳过用例；工具环境路径常量 MUST 按现行工作区布局修复并复跑，契约登记值与机器稿正文不变；真实缺夹具与工具链阻塞精确登记，不以手工目录或口头确认代替校验。
 
-#### Scenario: 契约静态检查入口失效
-- **WHEN** `check_task_api.py` 因 `SERVICES/access/dashu-control-panel` 或 `dashu-ai-document/03-接口与协议` 历史路径解析失败
-- **THEN** 在阻塞台账登记失效常量、期望现行目录与 74/74、11 组 `GATE_PENDING` 的独立打印口径，修好后复跑，未复跑前不宣称静态一致性结论
+#### Scenario: 契约静态检查入口归位
+- **WHEN** `check_task_api.py` 的 `CONTROL`／`DOCS` 等路径常量被改指现行工作区布局后复跑
+- **THEN** 以脚本真实输出登记 74/74 目录对应、0 静态差异与 11 组 `GATE_PENDING` 独立打印，按四级证据分级标为目录自洽，不解除门禁、不登记权限动作、不改写契约登记值或机器稿正文
 
 #### Scenario: 缺外部夹具或工具链不一致
 - **WHEN** 集成测试缺 `TASK_TEST_POSTGRES_DSN`／`TASK_TEST_DATABASE_DIR`，或本机工具链与 `go 1.24.0` 不一致
