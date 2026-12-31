@@ -90,7 +90,7 @@
 
 `check_task_api.py` 的 `CONTROL`／`DOCS` 曾指向迁移前拓扑（`access/dashu-control-panel`、`dashu-ai-document/03-接口与协议/03-任务治理与执行`），实测因缺 `openapi.control-v2-target.yaml` 抛 `FileNotFoundError`。本轮按 07 §2「工具不可用时记录阻塞并修复环境，不以手工目录或口头确认代替校验」修复工具环境而非契约：`WORKSPACE = ROOT.parent`（现行工作区根）、`CONTROL = WORKSPACE/'dashu-control-panel'`、`DOCS = WORKSPACE/'dashu-document'/'03-接口协议'/'02-服务 API 分册'`，并把 `execution` 根、`openspec/changes`、Identity 权威稿读取路径一并改指现行工程；`IDENTITY_INPUT_REVIEW` 作为 `authoritative-review-contract` 契约登记值保持不变，只把实际读取改走 `IDENTITY_PEER_FILE`。**取舍／备选：** 一并改契约登记值会牵动 8 个坐标的机器稿正文、属静默改写契约，故不选；按迁移前拓扑新建别名目录会把历史布局写成现行，故不选。
 
-复跑输出：`python3 check_task_api.py` 与 `--matrix` 均为「目录/OpenAPI：基础档 58/58、Worker 目标档 5/5、计量交接 11/11，合计 74/74 项」「任务中心静态差异 0 项」「对端静态差异 0 项」「门禁待办 GATE_PENDING 11 组」，权限动作待联合登记恰为 8＋1＋11＋5＝25 项；`python3 generate_schedule_contract.py --check` 为「计划调度候选：9 项（含协调交接），不注册路由」。以上仅为目录自洽与候选隔离的静态结论，按 D13 标注为最低证据等级，不解除 11 组门禁、不登记权限动作、不宣称联签或放行；`docs/fixture-blockers.md` 只保留真实缺夹具与工具链阻塞。
+复跑输出：`python3 check_task_api.py` 与 `--matrix` 均为「目录/OpenAPI：基础档 58/58、Worker 目标档 5/5、计量交接 11/11，合计 74/74 项」「任务中心静态差异 0 项」「对端静态差异 0 项」「门禁待办 GATE_PENDING 11 组」，权限动作待联合登记恰为 8＋1＋11＋5＝25 项；`python3 generate_schedule_contract.py --check` 为「计划调度候选：9 项（含协调交接），不注册路由」。以上仅为目录自洽与候选隔离的静态结论，按 D13 标注为最低证据等级，不解除 11 组门禁、不登记权限动作、不宣称联签或放行；`docs/fixture-blockers.md` 只保留真实缺夹具与工具链阻塞。**后续收口：** 3.1 复跑时一度出现的对端 `dashu-workflow-engine/openapi.workflow-engine.v1.yaml` 缺件，已由该仓 `1e6566e^` 版本历史按字节恢复（非新造稿、不改双档对照口径），静态契约入口恢复可用；本变更另取得 `go1.24.0 darwin/amd64` 同版本门禁复核与一次性 PostgreSQL 加载两库 `schema.sql` 的 DDL 层真实组件证据，但 `schema/001_task_runtime.sql` 等迁移前拓扑脚本目录仍缺，8.2 的正式联调入口保持未勾选，arm64 原生同条件复测与隔离端到端／正式验收证据不提级。
 
 ### D15 本期范围调整：联签、压测与计划触发不在开发线收证
 
