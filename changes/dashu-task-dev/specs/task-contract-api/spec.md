@@ -20,10 +20,10 @@
 
 ### Requirement: TKCA-02 三字段信封、六位错误码与公共头
 
-宿主成功与异常 SHALL 使用平台 `code`/`message`/`data` 三字段信封、真实 HTTP 状态与已登记六位错误码，同步错误满足 `floor(code/1000)==HTTP`；每入口唯一 `X-Request-ID`、`Cache-Control: no-store`、401 的 `WWW-Authenticate`、405 的 `Allow` 与 201/202 的 `Location` MUST 按公共约定返回，202 MUST NOT 表示执行成功或审批通过。
+宿主成功与异常 SHALL 使用平台 `code`/`message`/`data` 三字段信封、真实 HTTP 状态与已登记六位错误码，同步错误满足 `floor(code/1000)==HTTP`；每入口唯一 `X-Request-ID`、`Cache-Control: no-store`、401 的 `WWW-Authenticate`、405 的 `Allow` 与 201/202 的 `Location` MUST 按公共约定返回，异常 MUST 同时带错误码与可安全展示的错误描述，202 MUST NOT 表示执行成功或审批通过。
 
 #### Scenario: 异常被降级为裸状态或明文
-- **WHEN** 领域返回错误而传输层试图用 `http.Error`、纯文本或自行编号的码值应答
+- **WHEN** 领域返回错误而传输层试图用 `http.Error`、纯文本、自行编号的码值或只有码值没有描述的正文应答
 - **THEN** 按已登记六位码与可安全展示描述映射为三字段信封，原因链不进响应正文，不得从文案猜码
 
 #### Scenario: 202 受理回执被当作执行完成
@@ -68,7 +68,7 @@
 
 ### Requirement: TKCA-06 依赖失败关闭与错误分级
 
-任何外部权威未确认、超时、撤权或不可核验时 SHALL 返回明确的已登记依赖错误；MUST NOT 兜底假数据、返回假空页、把依赖故障伪装成队列确空、把未知计数返回为零或据此推进终态、释放执行位与结算计量。
+任何外部权威未确认、超时、撤权或不可核验时 SHALL 返回带已登记错误码与错误描述的依赖错误；MUST NOT 兜底假数据、返回假空页、把依赖故障伪装成队列确空、把未知计数返回为零或据此推进终态、释放执行位与结算计量。
 
 #### Scenario: 存储或授权依赖故障
 - **WHEN** 后台派发时授权或存储依赖不可用

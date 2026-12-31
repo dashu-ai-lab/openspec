@@ -2,7 +2,7 @@
 
 ## Why
 
-[总体技术方案 V3.5](<../../../dashu-document/01-技术方案/大树总体技术方案-正式版-V3.5.md>) §2 把 `dashu-workflow-definition` 定为 12 个核心后端部署单元之一，[工作流定义服务技术方案 V1.0](<../../../dashu-document/01-技术方案/大树工作流定义服务技术方案-正式版-V1.0.md>)、[API V1.0 正式版（32 项）](<../../../dashu-document/03-接口协议/02-服务 API 分册/大树 Workflow Definition API 接口详细设计-正式版-V1.0.md>)、[联合契约归档](<../archive/2026-12-28-workflow-definition-api-joint-contracts/>) 与[库表设计归档](<../archive/2026-12-29-dashu-workflow-definition-db/>) 已完成设计侧定稿；但工程侧没有 `*-dev` 全宿主开发变更（其余 8 个工程均已归档 `-dev`），现有 `dashu-workflow-definition` 是 2026-12-22 从 gitee `kaiwu-workflow-definition` 导入的**迁移前综合工程旧实现**（53 个 Go 文件），模块边界、DSL 校验与封存／交接口径均未与现行正式版契约对齐，且无开发线证据台账、门禁登记与四级证据分级。本变更按同一 `-dev` 口径以现行契约为准重建全宿主实现，不复用迁移前实现作为事实来源。
+[总体技术方案 V3.5](<../../../dashu-document/01-技术方案/大树总体技术方案-正式版-V3.5.md>) §2 把 `dashu-workflow-definition` 定为 12 个核心后端部署单元之一，[工作流定义服务技术方案 V1.0](<../../../dashu-document/01-技术方案/大树工作流定义服务技术方案-正式版-V1.0.md>)、[API V1.0 正式版（32 项）](<../../../dashu-document/03-接口协议/02-服务 API 分册/大树 Workflow Definition API 接口详细设计-正式版-V1.0.md>)、[联合契约归档](<../archive/2026-12-28-workflow-definition-api-joint-contracts/>) 与[库表设计归档](<../archive/2026-12-29-dashu-workflow-definition-db/>) 已完成设计侧定稿；但工程侧没有 `*-dev` 全宿主开发变更（其余 8 个工程均已归档 `-dev`），立项时 `dashu-workflow-definition` 是 2026-12-22 从 gitee `kaiwu-workflow-definition` 导入的**迁移前综合工程旧实现**（53 个 Go 文件，仅作迁移前基线计数，见 [design.md](design.md) D2），模块边界、DSL 校验与封存／交接口径均未与现行正式版契约对齐，且当时无开发线证据台账、门禁登记与四级证据分级。本变更按同一 `-dev` 口径以现行契约为准重建全宿主实现，不复用迁移前实现作为事实来源。
 
 ## What Changes
 

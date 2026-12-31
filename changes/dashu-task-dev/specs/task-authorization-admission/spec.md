@@ -2,7 +2,7 @@
 
 ## Purpose
 
-规定任务授权模块的 Admission、Execution、ResultRead 判定与内部三态区分、可信事实读取边界和失败关闭口径，使授权结论不被当作可复用凭证，也不替代对象权限、预算或执行委托。
+规定任务授权模块的 Admission、Execution、ResultRead 判定与内部三态区分、可信事实读取边界、失败关闭与脱敏口径，使授权结论不被当作可复用凭证，也不替代对象权限、预算或执行委托。
 
 ## ADDED Requirements
 
